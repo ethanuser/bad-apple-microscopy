@@ -405,7 +405,7 @@ def run_blocks(fn, bounds, workers):
 
 
 def pipeline(slides, targets, seed, samples, coarse_width=COARSE_W, device='auto', cache=None, cache_key=None,
-             workers=None):
+             workers=None, retrieve_only=False):
     """Coarse retrieval (saved, so an interrupted refinement resumes without it), then
     per-frame refinement seeded by the previous frame, reverse propagation and a joint
     choice of the sequence. Returns the grayscale-NCC baseline, the selection and stats."""
@@ -418,6 +418,8 @@ def pipeline(slides, targets, seed, samples, coarse_width=COARSE_W, device='auto
         MPS_USED = MPS_USED or stats['device'] == 'mps'
         if cache is not None:
             save_retrieval(cache, cache_key, pools, shape_pools, stats)
+    if retrieve_only:
+        return None
     metric_targets = [down(f, METRIC_W) for f in targets]
     begin = time.perf_counter()
     baseline = [evaluate(slides, pool[0], target) for pool, target in zip(pools, metric_targets)]

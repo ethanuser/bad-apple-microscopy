@@ -59,6 +59,8 @@ scripts/gpu-run.sh 30         # background match; follow output/full-song/run.lo
 
 The first match prepares 12 GB of stain planes. Retrieval is saved to `output/full-song/retrieval.json.gz`, so rerunning after an interruption repeats only the CPU refinement, which forks one process per CPU on Linux (from `CPU_LIMIT` on a notebook server). Copy `output/full-song/matches.json` back and render locally, since the anatomy needs OpenGL.
 
+On a Mac, `match` and `run` do the coarse search on the Apple GPU in a child process and refine in forked processes: Metal cannot be forked, and a process that has used it can only refine on threads, which share one interpreter and reached 1.7 cores. The full song took 8,100 s of search and 9,600 s of refinement on a 10-core M-series Mac.
+
 ## Commands
 
 ```sh
@@ -77,4 +79,4 @@ The first match prepares 12 GB of stain planes. Retrieval is saved to `output/fu
 - `test_geometry`: the silhouette field and the displayed colour crop sample the same tissue (an early version assumed 4.0 µm planes where the slides give 3.95 µm, shifting the colour image by up to a quarter of a field), and the logged footprint is the mapped field corners.
 - `test_anatomy`: every GTEx tissue has a site inside the body, registered tissues use GTEx's blocks, and the colon blocks sit in the colon segment they are annotated as.
 - `test_privacy`: no donor fields or free text in the pinned sources or a saved run, no excluded tissues, and no skin faces left in the groin.
-- `test_rendered_provenance`: decodes the video and re-renders sampled viewports from `matches.json` and the pinned slides, within a lossy-codec tolerance.
+- `test_rendered_provenance`: decodes the video and re-renders sampled viewports from `matches.json` and the pinned slides, within a lossy-codec tolerance. It checks `output/` by default; set `PATHAPPLE_OUTPUT` to check another run, such as `output/full-song`.

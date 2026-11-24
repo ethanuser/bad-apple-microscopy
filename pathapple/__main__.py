@@ -39,7 +39,7 @@ def match(args):
     from .geometry import CHANNELS, Pose, footprint, load_slides
     from .media import frames, frame_count
     from .report import report
-    from .search import pipeline
+    from .search import load_retrieval, pipeline
     verify()
     originals, indices, rate = frames(args.start, args.seconds, args.fps)
     begin = time.perf_counter()
@@ -49,8 +49,20 @@ def match(args):
     args.output.mkdir(exist_ok=True, parents=True)
     key = dict(seed=args.seed, samples=args.samples, coarse_width=args.coarse_width, source_frames=indices,
                slides=hashlib.sha256(json.dumps(SOURCES['slides']).encode()).hexdigest())
+    cache = args.output/'retrieval.json.gz'
+    if args.retrieve_only:
+        pipeline(slides, originals, args.seed, args.samples, args.coarse_width, args.device, cache, key,
+                 retrieve_only=True)
+        return None
+    if sys.platform == 'darwin' and args.device in ('auto', 'mps') and load_retrieval(cache, key) is None:
+        # Metal cannot be forked: retrieve on the Apple GPU in a child process, so this one
+        # can fork a refinement worker per core instead of sharing one interpreter's threads.
+        subprocess.run([sys.executable, '-m', 'pathapple', 'match', '--retrieve-only', '--output', str(args.output),
+                        '--start', str(args.start), '--seconds', str(args.seconds), '--fps', str(args.fps),
+                        '--seed', str(args.seed), '--samples', str(args.samples),
+                        '--coarse-width', str(args.coarse_width), '--device', args.device], check=True, cwd=ROOT)
     baseline, selected, stats = pipeline(slides, originals, args.seed, args.samples, args.coarse_width,
-                                         args.device, args.output/'retrieval.json.gz', key, args.workers)
+                                         args.device, cache, key, args.workers)
     records = []
     for t, (a, b) in enumerate(zip(baseline, selected)):
         for m in (a, b):
@@ -62,7 +74,7 @@ def match(args):
     stats['load_seconds'] = load_time
     for name, ms in (('coarse_ncc', baseline), ('silhouette', selected)):
         stats[name] = {k: float(np.mean([m['metrics'][k] for m in ms])) for k in ms[0]['metrics']}
-    config = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items() if k not in ('cmd', 'output')}
+    config = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items() if k not in ('cmd', 'output', 'retrieve_only')}
     record = dict(schema=1, config=config,
                   dataset=dict(video=SOURCES['video'], slides=SOURCES['slides']),
                   slides=[slide_meta(s) for s in slides], source_fps=rate, source_frame_count=frame_count(),
@@ -124,6 +136,7 @@ def main():
                                 help='Retrieval thumbnail width (multiple of 4)')
             parser.add_argument('--workers', type=int, default=None, help='Refinement workers')
             parser.add_argument('--device', default='auto', help='auto, mps, cuda or cpu')
+            parser.add_argument('--retrieve-only', action='store_true', help=argparse.SUPPRESS)
     args = cli.parse_args()
     cv2.setNumThreads(1)
     if args.cmd == 'fetch':

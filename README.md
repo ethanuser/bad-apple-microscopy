@@ -25,7 +25,7 @@ python3 -m venv .venv
 .venv/bin/python -m pathapple run       # matches and renders a 7-second excerpt
 ```
 
-The full song at 30 fps belongs on a CUDA GPU, then renders locally:
+The full song at 30 fps takes about 5 hours of matching on an M-series Mac (2.3 h of GPU search, 2.7 h of refinement on 10 cores), or runs on a CUDA GPU, then renders locally in about 20 minutes per layout:
 
 ```sh
 scripts/setup-env.sh && scripts/gpu-run.sh 30     # on the GPU machine
@@ -33,7 +33,7 @@ scripts/setup-env.sh && scripts/gpu-run.sh 30     # on the GPU machine
 .venv/bin/python -m pathapple render --output output/full-song --layout vertical
 ```
 
-On the 7-second excerpt, mean similarity is 0.760. In the metrics ikuto32's Earth and Moon edition reports, NCC at 32 × 24 has median 0.895 and 10th percentile 0.861 (Moon 0.896 and 0.790), and mean foreground and background IoU is 0.881 (Earth about 0.80 to 0.83). The [MRI and CT edition](https://github.com/ethanuser/bad-apple-medical-scan) scores 0.743 similarity on the same seven seconds.
+Over the full song at 30 fps (6,960 frames), mean similarity is 0.708, against 0.676 for the [MRI and CT edition](https://github.com/ethanuser/bad-apple-medical-scan) on the same frames. In the metrics ikuto32's Earth and Moon edition reports, NCC at 32 × 24 has median 0.878 and 10th percentile 0.692 (Moon 0.896 and 0.790; MRI/CT 0.853 and 0.681), and mean foreground and background IoU is 0.815 (Earth about 0.80 to 0.83; MRI/CT 0.793). On the 7-second excerpt the similarity is 0.760.
 
 ## More
 

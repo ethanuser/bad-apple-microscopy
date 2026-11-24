@@ -2,14 +2,16 @@
 from matches.json and the pinned slides: the encoded pixels must match the logged
 pose within a lossy-codec tolerance."""
 import json
+import os
 import unittest
+from pathlib import Path
 
 import cv2
 import numpy as np
 
 from pathapple.inputs import ROOT
 
-OUT = ROOT / 'output'
+OUT = Path(os.environ.get('PATHAPPLE_OUTPUT', ROOT / 'output'))   # a run's output directory
 
 
 @unittest.skipUnless((OUT / 'bad-apple-pathology.mp4').exists() and (OUT / 'matches.json').exists(), 'no render')
