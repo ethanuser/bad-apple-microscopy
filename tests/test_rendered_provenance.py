@@ -18,8 +18,11 @@ OUT = Path(os.environ.get('PATHAPPLE_OUTPUT', ROOT / 'output'))   # a run's outp
 class Provenance(unittest.TestCase):
     def test_viewport_pixels(self):
         from pathapple.geometry import PANEL_SIZE, Pose, load_slides
-        from pathapple.styles import STYLES
+        from pathapple.styles import STYLES, background
+        from pathapple.tone import apply
         record = json.loads((OUT / 'matches.json').read_text())
+        tone = OUT / 'tone.json'
+        tones = json.loads(tone.read_text())['frames'] if tone.exists() else None
         slides = load_slides()
         cap = cv2.VideoCapture(str(OUT / 'bad-apple-pathology.mp4'))
         n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -32,7 +35,9 @@ class Provenance(unittest.TestCase):
             self.assertTrue(ok)
             m = record['frames'][t]['silhouette']
             p = Pose(**m['pose'])
-            expected = STYLES['adaptive'](slides[p.slide], p, m['level'], W, H)
+            expected = STYLES['natural'](slides[p.slide], p, m['level'], W, H)
+            if tones:
+                expected = apply(expected, background(slides[p.slide]), tones[t])
             got = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)[vy:vy+H, vx:vx+W]
             # Compare away from the overlays (overview inset, scale bar, readout), at the
             # scale H.264 keeps: saturated fluorescence texture loses its finest detail.

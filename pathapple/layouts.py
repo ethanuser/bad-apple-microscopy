@@ -17,6 +17,8 @@ import numpy as np
 from PIL import Image
 
 from .geometry import CHANNELS, PANEL_SIZE
+from .inputs import ASSETS
+from .styles import brightness
 from .render import (OBJECTIVES, Painter, anatomy_card, bar_length, draw_footprint, footprint_px,
                      glass_slide, hex_rgb, icon, length_label, mmss, nearest_objective, overview,
                      site_marker, slide_label, spark, viewport)
@@ -32,9 +34,45 @@ def stain_text(v):
     return ' '.join(f'{x:.3f}' for x in v)
 
 
+GROUP_ICONS = {'Bacteria': 'microbiology', 'Fungi': 'microbiology', 'Cultured cells': 'bubble_chart',
+               'Blood cells': 'bloodtype', 'Animal tissue': 'pets', 'Human tissue, antibody stain': 'biotech',
+               'Human tissue, electron microscopy': 'blur_on', 'Human tissue, multiplexed immunofluorescence': 'flare',
+               'Human tissue': 'biotech'}
+
+
+def is_slide(s):
+    """A whole-slide image (DICOM), as opposed to a single micrograph."""
+    return s.kind == 'wsi'
+
+
+def atlas(s):
+    from .anatomy import atlas_key
+    return atlas_key(s.tissue, s.spec.get('collection')) if is_slide(s) else None
+
+
+def file_name(s):
+    if is_slide(s):
+        return f"{s.spec['specimen']}.dcm"
+    return s.spec['specimen'] + ('.jpg' if (ASSETS/s.key/'fine.jpg').exists() else '.png')
+
+
+def stain_of(s):
+    return s.spec.get('stain') or 'H&E'
+
+
+def source_of(s):
+    c = s.spec.get('collection') or 'gtex'
+    return s.spec.get('source') or ('GTEx' if c == 'gtex' else c.upper().replace('_', '-'))
+
+
+def pixel_size(s):
+    text = f"{s.fine_um:.4f} µm"
+    return text if s.spec.get('scale_known', True) else f'≈{text}'
+
+
 def site_caption(F):
     from .anatomy import TISSUES
-    spec = TISSUES.get(F['slide'].tissue, {})
+    spec = TISSUES.get(atlas(F['slide']) or '', {})
     if spec.get('block') or spec.get('uberon'):
         return 'GTEx registered block'
     return 'Approximate site' if spec.get('approx') else 'HRA structure'
@@ -53,10 +91,12 @@ def a_chrome(P, W, F, compact=False):
     P.box((0, 0, W, 28), fill='#ffffff')
     P.d.line((0, 27, W, 27), fill=A['line'])
     icon(P, 'zoom', 17, 14, '#2b2b2b', 6)
-    P.text((32, 14), f"Bad Apple!!  {s.spec['specimen']}.dcm", 13, A['ink'], 'lm')
+    P.text((32, 14), f"Bad Apple!!  {file_name(s)}", 13, A['ink'], 'lm')
     P.d.line((W-116, 14, W-104, 14), fill=A['ink'])
     P.d.rectangle((W-76, 8, W-64, 20), outline=A['ink'])
-    icon(P, 'close', W-30, 14, A['ink'], 6)
+    # Window controls: three 12 px glyphs drawn with the same 1 px stroke
+    P.d.line((W-36, 8, W-24, 20), fill=A['ink'])
+    P.d.line((W-36, 20, W-24, 8), fill=A['ink'])
     P.box((0, 28, W, 24), fill='#ffffff')
     x = 14
     for m in ('File', 'Edit', 'Tools', 'View', 'Objects', 'Stain', 'Measure', 'Analyze', 'Atlas', 'Help'):
@@ -109,22 +149,38 @@ def a_chrome(P, W, F, compact=False):
 def a_rows(F, full=True):
     p, s = F['pose'], F['slide']
     fine = s.spec['levels']['fine']
-    rows = [('Name', f"{s.spec['specimen']}.dcm"), ('Tissue', s.tissue), ('Image type', 'Brightfield (H&E)'),
+    if not is_slide(s):
+        group = s.spec.get('group', '')
+        what = s.tissue + (f" ({s.spec['organism']})" if s.spec.get('organism') else '')
+        rows = [('Name', file_name(s)), ('Organism' if group in ('Bacteria', 'Fungi') else 'Specimen', what),
+                ('Image type', s.spec.get('modality', '')),
+                ('Pixel size', pixel_size(s)), ('Dimensions', f"{fine['width']} × {fine['height']} px"),
+                ('Field', f'{p.width_um:.0f} × {p.width_um*.75:.0f} µm'),
+                ('Rotation', f'{p.angle_deg:+.1f}°' + ('  mirrored' if p.mirror else '')),
+                ('Brightness', f"×{brightness(s):.2f}"), ('Source', s.spec.get('source', '')),
+                ('Licence', s.spec.get('licence', ''))]
+        keep = ('Name', 'Organism', 'Specimen', 'Field', 'Image type', 'Source')
+        return rows if full else [r for r in rows if r[0] in keep]
+    he = stain_of(s) == 'H&E'
+    rows = [('Name', file_name(s)), ('Tissue', s.tissue), ('Image type', f'Brightfield ({stain_of(s)})'),
             ('Pixel size', f"{fine['um_per_px']:.4f} µm"),
             ('Dimensions', f"{fine['width']} × {fine['height']} px"),
             ('Field', f'{p.width_um/1000:.2f} × {p.width_um*.75/1000:.2f} mm'),
             ('Rotation', f'{p.angle_deg:+.1f}°' + ('  mirrored' if p.mirror else '')),
-            ('Channel', CHANNELS[p.channel].capitalize()), ('Threshold', f"{F['match']['level']:.1f}"),
-            ('Edge smoothing', f'{p.smooth*p.width_um:.0f} µm'),
-            ('Stain 1', 'Hematoxylin: ' + stain_text(s.stains[0])), ('Stain 2', 'Eosin: ' + stain_text(s.stains[1]))]
+            ('Brightness', f"×{brightness(s):.2f}"), ('Source', source_of(s))]
+    if he:
+        rows += [('Stain 1', 'Hematoxylin: ' + stain_text(s.stains[0])), ('Stain 2', 'Eosin: ' + stain_text(s.stains[1]))]
+    else:
+        rows += [('Stain', stain_of(s))]
     if full:
         return rows
-    keep = ('Name', 'Field', 'Channel', 'Stain 1', 'Stain 2')
+    keep = ('Name', 'Field', 'Brightness', 'Stain 1', 'Stain 2', 'Stain')
     return [r for r in rows if r[0] in keep]
 
 
-def a_table(P, x, y, w, F, rows, tabs=True):
-    """The Image tab: name and value rows. Returns the bottom edge."""
+def a_table(P, x, y, w, F, rows, tabs=True, min_rows=0):
+    """The Image tab: name and value rows, padded with blank rows to min_rows so the
+    panels below keep their place whatever the image. Returns the bottom edge."""
     if tabs:
         tx = x
         for t in ('Project', 'Image', 'Annotations', 'Hierarchy', 'Workflow'):
@@ -136,7 +192,7 @@ def a_table(P, x, y, w, F, rows, tabs=True):
             P.text((tx+tw/2, y+11), t, 12, A['ink'], 'mm')
             tx += tw - 1
         y += 22
-    P.box((x, y, w, 22*(len(rows)+1)+1), fill='#ffffff', outline=A['line'])
+    P.box((x, y, w, 22*(max(len(rows), min_rows)+1)+1), fill='#ffffff', outline=A['line'])
     P.box((x, y, w, 22), fill='#f2f2f2', outline=A['line'])
     split = x + 140
     P.text(((x+split)/2, y+11), 'Name', 12, A['ink'], 'mm', bold=True)
@@ -148,6 +204,7 @@ def a_table(P, x, y, w, F, rows, tabs=True):
         colour = {'Stain 1': '#3f4fb0', 'Stain 2': '#c8327a'}.get(name, A['ink'])
         P.text((split+6, y+11), value, 12, colour, 'lm')
         y += 22
+    y += 22*max(0, min_rows-len(rows))
     P.d.line((split, top, split, y), fill='#e6e6e6')
     return y + 1
 
@@ -166,24 +223,53 @@ def a_reference(P, x, y, w, F):
 
 
 def a_atlas(P, box, F, body_w=118):
-    """HRA body with the site, beside the organ with GTEx's block."""
+    """HRA body with the site, beside the organ with GTEx's block (organ only for other
+    collections). Specimens with no place in the body get the specimen card."""
     x, y, w, h = box
     s = F['slide']
     P.box((x, y, w, h), fill='#ffffff', outline=A['line'])
+    key = atlas(s)
+    if key is None:
+        specimen_card(P, box, s)
+        return
     P.text((x+8, y+12), 'Atlas', 12, A['ink'], 'lm', bold=True)
     P.text((x+w-8, y+12), s.tissue, 11, A['mute'], 'rm')
     top, bottom = y + 24, y + h - 24
-    img, site, sex = anatomy_card(s.tissue, (body_w, bottom-top), A_ANAT, 'body')
+    img, site, sex = anatomy_card(key, (body_w, bottom-top), A_ANAT, 'body')
     P.paste(img, (x+8, top))
     site_marker(P, site, (x+8, top), A['red'], '#ffffff')
     ox = x + 8 + body_w + 6
-    img, site, _ = anatomy_card(s.tissue, (x+w-8-ox, bottom-top), A_ANAT, 'organ', 25.)
+    img, site, _ = anatomy_card(key, (x+w-8-ox, bottom-top), A_ANAT, 'organ', 25.)
     P.paste(img, (ox, top))
     site_marker(P, site, (ox, top), A['red'], '#ffffff')
     P.box((x+8, top, w-16, bottom-top), outline=A['line'])
     P.d.line((ox-3, top, ox-3, bottom), fill=A['line'])
     P.text((x+8, y+h-12), site_caption(F), 11, A['mute'], 'lm')
     P.text((x+w-8, y+h-12), f'HRA {sex} reference', 11, A['mute'], 'rm')
+
+
+def specimen_card(P, box, s):
+    """For specimens with no place in the body atlas (microbes, cultured cells, blood,
+    animal tissue): what it is, how it was imaged and where the image comes from."""
+    x, y, w, h = box
+    group = s.spec.get('group', 'Human tissue')
+    P.text((x+8, y+12), 'Specimen', 12, A['ink'], 'lm', bold=True)
+    P.text((x+w-8, y+12), group, 11, A['mute'], 'rm')
+    top = y + 24
+    P.box((x+8, top, w-16, h-48), outline=A['line'])
+    side = min(h-64, 120)
+    icon(P, GROUP_ICONS.get(group, 'biotech'), x+8+side/2+8, top+(h-48)/2, A['red'], side/2.9)
+    tx = x + 8 + side + 20
+    what = s.tissue + (f" ({s.spec['organism']})" if s.spec.get('organism') else '')
+    lines = [(what, 13, A['ink'], True), (s.spec.get('modality') or f'Brightfield, {stain_of(s)}', 11, A['mute'], False),
+             (f"{pixel_size(s)} per pixel", 11, A['mute'], False)]
+    ty = top + (h-48)/2 - 18
+    for k, (text, size, colour, bold) in enumerate(lines):
+        while P.width(text, size) > x + w - 16 - tx and len(text) > 4:
+            text = text[:-2].rstrip() + '…'
+        P.text((tx, ty + k*18), text, size, colour, 'lm', bold=bold)
+    P.text((x+8, y+h-12), source_of(s), 11, A['mute'], 'lm')
+    P.text((x+w-8, y+h-12), s.spec.get('licence', ''), 11, A['mute'], 'rm')
 
 
 def a_viewer(P, vx, vy, F):
@@ -201,32 +287,54 @@ def a_viewer(P, vx, vy, F):
     L = um/um_px
     P.shade((vx+4, vy+vh-42, L+16, 38), '#ffffff', .55)
     P.d.line((vx+12, vy+vh-30, vx+12+L, vy+vh-30), fill='#7a7a7a', width=3)
-    P.text((vx+12+L/2, vy+vh-14), length_label(um), 12, '#5a5a5a', 'mm')
+    approx = '' if F['slide'].spec.get('scale_known', True) else '≈'
+    P.text((vx+12+L/2, vy+vh-14), approx + length_label(um), 12, '#5a5a5a', 'mm')
     centre = np.asarray(viewport_center_colour(F))
     P.shade((vx+vw-150, vy+vh-46, 142, 38), '#6e6e6e', .82)
     P.text((vx+vw-79, vy+vh-35), f'{p.x_um:,.2f}, {p.y_um:,.2f} µm', 11, '#ffffff', 'mm')
     P.text((vx+vw-79, vy+vh-19), f'{centre[0]}, {centre[1]}, {centre[2]}', 11, '#ffffff', 'mm')
 
 
+GROUP_NAMES = {'Human tissue, H&E': 'H&E tissue', 'Human tissue, Immunohistochemistry': 'IHC slides',
+               'Human tissue, May-Grünwald Giemsa': 'May-Grünwald Giemsa', 'Human tissue, Giemsa and Wright': 'Giemsa and Wright',
+               'Human tissue, In situ hybridisation': 'In situ hybridisation', 'Human tissue, antibody stain': 'Antibody stain',
+               'Human tissue, electron microscopy': 'Electron microscopy',
+               'Human tissue, multiplexed immunofluorescence': 'Multiplex IF'}
+_GROUPS = {}
+
+
+def bank_groups(slides):
+    """Image groups of the bank (stain for slides, kind for micrographs), largest first."""
+    if id(slides) not in _GROUPS:
+        from .report import group_of
+        groups = {}
+        for i, sl in enumerate(slides):
+            g = group_of(sl.spec)
+            groups.setdefault(GROUP_NAMES.get(g, g), []).append(i)
+        _GROUPS[id(slides)] = (sorted(groups.items(), key=lambda kv: -len(kv[1])),
+                               len({sl.tissue for sl in slides}))
+    return _GROUPS[id(slides)]
+
+
 def a_project(P, box, F, rows_n=None):
-    """The project's slides, one cell per tissue, with similarity as a small trace."""
+    """The project's images, one cell per image group, with similarity as a small trace."""
     vx, by, vw, bh = box
     p, slides = F['pose'], F['slides']
     P.box((vx, by, vw, bh), fill='#ffffff', outline=A['line'])
-    groups = {}
-    for i, sl in enumerate(slides):
-        groups.setdefault(sl.tissue, []).append(i)
-    head = f'Project  {len(slides)} images'
-    if len(groups) < len(slides):
-        head += f'  {len(groups)} tissues'
+    cells, types = bank_groups(slides)
+    head = f'Project  {len(slides):,} images'
+    if types < len(slides):
+        head += f'  {types} types'
     P.text((vx+8, by+12), head, 12, A['ink'], 'lm', bold=True)
     sx1 = vx + vw - 60
     P.text((sx1+52, by+12), f"{F['score']:.3f}", 12, A['red'], 'rm', bold=True)
     spark(P, (sx1-200, by+5, 190, 14), F['scores'], F['t'], '#c4c4c4', '#3a3a3a', A['red'], lo=0.)
     P.text((sx1-210, by+12), 'Similarity', 11, A['mute'], 'rm')
-    # One cell per tissue. With several slides per tissue the cell shows the slide in
-    # use, or the tissue's first slide, with a count.
-    cells = list(groups.items())
+    # One cell per group: it shows the image in use, or the group's first image, with a
+    # count; the cell in use also names the image's tissue or organism.
+    from .report import group_of
+    current = group_of(slides[p.slide].spec)
+    current = GROUP_NAMES.get(current, current)
     n = len(cells)
     rows_n = rows_n or (2 if n <= 24 else 4)
     cols = -(-n//rows_n)
@@ -235,8 +343,10 @@ def a_project(P, box, F, rows_n=None):
     for k, (tissue, members) in enumerate(cells):
         cx = vx + 6 + (k % cols)*cw
         cy = by + 24 + (k//cols)*ch
-        on = p.slide in members
+        on = tissue == current
         i = p.slide if on else members[0]
+        if on:
+            tissue = f'{tissue}: {slides[p.slide].tissue}'
         if side:
             tw = int(min(cw*.48, (ch-6)*1.5))
             img, _ = overview(i, (tw, int(ch-6)))
@@ -275,7 +385,7 @@ def workstation(F):
     W, H = SIZE
     a_chrome(P, W, F)
     lx, lw = 6, 388
-    y = a_table(P, lx, 94, lw, F, a_rows(F))
+    y = a_table(P, lx, 94, lw, F, a_rows(F), min_rows=11)   # H&E slides have the most rows
     y = a_reference(P, lx, y+6, lw, F)
     a_atlas(P, (lx, y+6, lw, H-8-(y+6)), F)
     vx, vy = lx + lw + 6, 94
@@ -471,12 +581,12 @@ def clinical(F):
     bx0 = vx + 16 + rw
     bw0 = 150
     P.text((bx0, cy+11), 'Specimen site', 11, B['mute'], 'lm')
-    img, site, sex = anatomy_card(s.tissue, (bw0, ch-24), B_ANAT, 'body')
+    img, site, sex = anatomy_card(atlas(s) or s.tissue, (bw0, ch-24), B_ANAT, 'body')
     P.paste(img, (bx0, cy+20))
     site_marker(P, site, (bx0, cy+20), B['green'], '#ffffff')
     ox0 = bx0 + bw0 + 6
     ow0 = 300
-    img, site, sex = anatomy_card(s.tissue, (ow0, ch-24), B_ANAT, 'organ', 25.)
+    img, site, sex = anatomy_card(atlas(s) or s.tissue, (ow0, ch-24), B_ANAT, 'organ', 25.)
     P.paste(img, (ox0, cy+20))
     site_marker(P, site, (ox0, cy+20), B['green'], '#ffffff')
     ix = ox0 + ow0 + 14
@@ -527,7 +637,7 @@ def scanner(F):
     P.text((W-14, 13), f"Sim {F['score']:.3f}     {F['frame_no']:04} / {F['total']}     {mmss(F['time_s'])}",
            12, C['ink'], 'rm')
     # Browse window: thumbnails of the cohort.
-    bx, by, bw, bh = window(P, (12, 36, 360, 250), 'Browse  GTEx H&E')
+    bx, by, bw, bh = window(P, (12, 36, 360, 250), 'Browse  slides')
     n = len(slides)
     cols = 5
     rows_n = -(-n//cols)
@@ -545,10 +655,10 @@ def scanner(F):
     glass_slide(P, (gx+8, gy+10, gw-16, gh-20), p.slide, slides, light=True)
     # Atlas window: HRA body and organ.
     ax, ay, aw, ah = window(P, (12, 456, 360, 340), f'Atlas  {s.tissue}')
-    img, site, sex = anatomy_card(s.tissue, (130, ah-26), C_ANAT, 'body')
+    img, site, sex = anatomy_card(atlas(s) or s.tissue, (130, ah-26), C_ANAT, 'body')
     P.paste(img, (ax+4, ay+4))
     site_marker(P, site, (ax+4, ay+4), '#ffffff', '#000000')
-    img, site2, _ = anatomy_card(s.tissue, (aw-142, ah-26), C_ANAT, 'organ', 25.)
+    img, site2, _ = anatomy_card(atlas(s) or s.tissue, (aw-142, ah-26), C_ANAT, 'organ', 25.)
     P.paste(img, (ax+138, ay+4))
     site_marker(P, site2, (ax+138, ay+4), '#ffffff', '#000000')
     P.text((ax+6, ay+ah-11), f'HRA {sex} reference', 10, C['mute'], 'lm')

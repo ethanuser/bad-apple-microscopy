@@ -115,8 +115,9 @@ def score_image(image, target):
     return metrics
 
 
-def fit_levels(patches, target, invert):
-    """Pick each patch's threshold maximizing balanced IoU from 64-bin class histograms."""
+def fit_levels(patches, target, invert, allowed=(0., 255.)):
+    """Pick each patch's threshold, within the allowed range, maximizing balanced IoU
+    from 64-bin class histograms."""
     n = len(patches)
     truth = (target >= 128).ravel()
     # Work in display polarity. With level k-0.5, >= k maps to displayed white.
@@ -131,6 +132,7 @@ def fit_levels(patches, target, invert):
     def ratio(a, b):
         return np.divide(a, b, out=np.ones_like(a, dtype=float), where=b != 0)
     iou = .5*(ratio(tp, pos + fp) + ratio(neg-fp, neg+pos-tp))
-    k = iou.argmax(axis=1)
+    levels = 4*np.arange(65) - .5
+    k = np.where((levels >= allowed[0]) & (levels <= allowed[1]), iou, -1).argmax(axis=1)
     level = 4*k - .5
     return np.where(invert, 255-level, level), iou[np.arange(n), k]

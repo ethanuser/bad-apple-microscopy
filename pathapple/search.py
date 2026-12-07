@@ -1,6 +1,8 @@
-"""Coarse retrieval on the GPU over slides x stain channels x magnification bands,
-then local refinement of position, zoom, angle and silhouette smoothing on the CPU."""
+"""Coarse retrieval on the GPU over slides x magnification bands, then local refinement
+of position, zoom and angle on the CPU, all judged on the displayed luminance: no
+inversion, smoothing or stain channels, and a figure must differ visibly in brightness."""
 from dataclasses import replace
+import os
 import time
 
 import cv2
@@ -8,20 +10,31 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .geometry import ASPECT, BASE_UM, Pose, field, inside, values
+from .inputs import STRETCH
+from .geometry import ASPECT, BASE_UM, CHANNELS, Pose, field, inside, values
 from .metrics import down, fit_levels, ncc, regional_features, score_image, thin_parts
 
 COARSE_W, REFINE_W, METRIC_W = 32, 48, 96
 KEEP, CHUNK = 48, 1024
-# Width bands (µm). Each band samples a pyramid level matched to its thumbnail pitch.
-BANDS = ((700., 1500.), (1500., 3200.), (3200., 6800.), (6800., 14000.))
-SMOOTH_START, SMOOTH_RANGE = .012, (.002, .045)
+SMOOTH_START = 0.
+# The threshold only measures the shape; it never changes the displayed image. It is kept
+# inside this range, and the figure must be at least CONTRAST brighter (on the target's
+# white) than its surround, as a share of full scale, or the objective pays for it.
+LEVEL_RANGE = (40., 250.)
+CONTRAST, CONTRAST_WEIGHT = .30, .6
 # Local refinement: (perturbation scale, neighbours per seed, seeds kept) per round. The
 # MRI/CT edition found six progressively finer rounds the one cheap gain (+0.02).
 ROUNDS = ((1.15, 128, 32), (.60, 128, 24), (.30, 96, 16), (.15, 64, 10), (.07, 48, 8), (.035, 32, 7))
 ROUNDS_FAST = ((1.15, 16, 10), (.60, 24, 7), (.28, 20, 7))
 # Selection-only cost for crops that are mostly empty glass.
 GLASS_WEIGHT = .08
+# Crops touching pen marks or flat, out-of-focus areas (see slides.pen_marks) are never
+# proposed and pay this much per 2 % of the crop on them, so none is chosen.
+MARK_WEIGHT = 1.
+# A bonus for colourful images (fluorescence), scaled by colourfulness from VIVID_FROM
+# (H&E is about 40) to VIVID_FULL (multicolour immunofluorescence is about 110).
+COLOUR_BONUS = float(os.environ.get('PATHAPPLE_COLOUR_BONUS', '.04'))
+VIVID_FROM, VIVID_FULL = 50., 100.
 
 
 def pick_device(name='auto'):
@@ -77,7 +90,34 @@ def propose(slide, band, rng, count):
     x = (xs[picks] + .5)*slide.base_um*4 + rng.uniform(-.4, .4, count)*width
     y = (ys[picks] + .5)*slide.base_um*4 + rng.uniform(-.4, .4, count)*width
     params = np.column_stack([x, y, width, rng.uniform(-180, 180, count), np.zeros(count)]).astype(np.float32)
-    return params[inside(params, slide.size_um)]
+    params = params[inside(params, slide.size_um)]
+    if slide.marks.any() and len(params):
+        params = params[mark_shares(slide, params) == 0]
+    return params
+
+
+def mark_shares(slide, params, w=16):
+    """Share of each crop on pen marks or flat out-of-focus areas (16 x 12 samples)."""
+    from .geometry import sample
+    marks, params = slide.marks.astype(np.uint8)*255, np.asarray(params, np.float64).reshape(-1, 5)
+    step = 2000     # cv2.remap's output must stay under 32767 rows (12 per crop)
+    return np.concatenate([(sample(marks, 4*slide.base_um, params[i:i+step], w, w*3//4, border=0) > 0)
+                           .reshape(-1, w*w*3//4).mean(axis=1) for i in range(0, len(params), step)]
+                          or [np.zeros(0)])
+
+
+def vivid(slide):
+    """0 to 1: how far an image is toward multicolour fluorescence."""
+    return float(np.clip((slide.vivid - VIVID_FROM)/(VIVID_FULL - VIVID_FROM), 0, 1))
+
+
+def budget(slide, band, samples):
+    """Proposals for a band: the full count for whole slides, fewer for a micrograph,
+    in proportion to how many distinct fields of that width it holds (at least 256)."""
+    if slide.kind != 'image':
+        return samples
+    fields = slide.size_um[0]*slide.size_um[1] / (band[0]**2/ASPECT)
+    return int(np.clip(samples*fields/400, 256, samples))
 
 
 class Pools:
@@ -85,12 +125,13 @@ class Pools:
         self.value = torch.full((targets, KEEP), -np.inf, device=device)
         self.payload = torch.zeros((targets, KEEP, 9), device=device)
 
-    def update(self, quality, signed, flip, payload):
+    def update(self, quality, flip, payload):
         m, t = quality.shape
         k = min(KEEP, m)
         top, at = quality.topk(k, dim=0)                                       # (k, T)
         rows = payload[at]                                                     # (k, T, 7)
-        extra = torch.stack([flip.gather(0, at).float(), (signed.gather(0, at) < 0).float()], dim=-1)
+        flips = flip.gather(0, at).float()
+        extra = torch.stack([flips, torch.zeros_like(flips)], dim=-1)          # never inverted
         cand = torch.cat([rows, extra], dim=-1).permute(1, 0, 2)               # (T, k, 9)
         value = torch.cat([self.value, top.T], dim=1)
         best, idx = value.topk(KEEP, dim=1)
@@ -105,7 +146,12 @@ class Pools:
         return out
 
 
-def retrieve(slides, targets, seed, samples, width=COARSE_W, device='auto'):
+CHECKPOINT_EVERY = 100   # slides between saved partial searches
+
+
+def retrieve(slides, targets, seed, samples, width=COARSE_W, device='auto', checkpoint=None, key=None):
+    """checkpoint: a file where the running top matches, random state and position are
+    saved every CHECKPOINT_EVERY slides, so a search that is cut off resumes there."""
     dev = pick_device(device)
     rng = np.random.default_rng(seed)
     h = width*3//4
@@ -124,8 +170,23 @@ def retrieve(slides, targets, seed, samples, width=COARSE_W, device='auto'):
     gx = ((torch.arange(width, device=dev, dtype=torch.float32)+.5)/width-.5)[None, None, :]
     gy = ((torch.arange(h, device=dev, dtype=torch.float32)+.5)/h-.5)[None, :, None]/ASPECT
     pools, shape_pools = Pools(n, dev), Pools(n, dev)
-    views = 0
-    begin = time.perf_counter()
+    views, first, spent = 0, 0, 0.
+    if checkpoint is not None and checkpoint.exists():
+        state = torch.load(checkpoint, map_location=dev, weights_only=False)
+        if state['key'] == key and state['slides'] == len(slides):
+            first, views, spent = state['next'], state['views'], state['seconds']
+            rng.bit_generator.state = state['rng']
+            for pool, saved in ((pools, state['pools']), (shape_pools, state['shape_pools'])):
+                pool.value, pool.payload = saved[0].to(dev), saved[1].to(dev)
+            print(f'Resuming the search at slide {first+1} of {len(slides)}', flush=True)
+    begin = time.perf_counter() - spent
+
+    def save(next_slide):
+        temp = checkpoint.with_suffix('.tmp')
+        torch.save(dict(key=key, slides=len(slides), next=next_slide, views=views, rng=rng.bit_generator.state,
+                        seconds=time.perf_counter()-begin, pools=(pools.value.cpu(), pools.payload.cpu()),
+                        shape_pools=(shape_pools.value.cpu(), shape_pools.payload.cpu())), temp)
+        temp.replace(checkpoint)
 
     def norms(x, tol):
         d = x.shape[1]
@@ -156,28 +217,36 @@ def retrieve(slides, targets, seed, samples, width=COARSE_W, device='auto'):
             inv = 1/(t2 - t1*t1/per_tile).clamp_min(0).sqrt().clamp_min(.025*np.sqrt(per_tile))
             local = (soft * inv[:, tiles.argmax(1)]) @ regional_query
             cc = .32*cc + .23*grad + .45*local
-            best = torch.where(cc.abs() > best.abs(), cc, best)
+            best = torch.maximum(cc, best)
         payload = torch.cat([P, torch.from_numpy(meta).to(dev)], dim=1)
+        bonus = COLOUR_BONUS*vivid(slides[int(meta[0, 0])])
+        if bonus:
+            corr, best = corr + bonus, best + bonus
         for scores, pool in ((corr, pools), (best, shape_pools)):
             direct, reflected = scores[:, :n], scores[:, n:]
-            flip = reflected.abs() > direct.abs()
-            signed = torch.where(flip, reflected, direct)
-            pool.update(signed.abs(), signed, flip, payload)
+            flip = reflected > direct
+            pool.update(torch.maximum(direct, reflected), flip, payload)
 
     for si, slide in enumerate(slides):
-        for band in BANDS:
-            proposals = propose(slide, band, rng, samples)
-            views += 3*len(proposals)
+        if si < first:
+            continue
+        for band in slide.bands:
+            proposals = propose(slide, band, rng, budget(slide, band, samples))
+            views += len(CHANNELS)*len(proposals)
             # Pyramid level at about half the thumbnail pitch of the narrowest crop.
             k, pitch = slide.level_for(band[0]/width/2)
-            for channel in range(3):
+            for channel in range(len(CHANNELS)):
                 plane = torch.from_numpy(cv2.GaussianBlur(slide.pyramid[channel][k].astype(np.float32), (0, 0), .8)).to(dev)
                 for start in range(0, len(proposals), 8*CHUNK):
                     p = proposals[start:start+8*CHUNK]
                     lv = rng.uniform(60, 235, size=len(p)).astype(np.float32)
                     meta = np.tile(np.array([[si, channel]], np.float32), (len(p), 1))
                     score(plane, pitch, p, lv, meta)
-        print(f'Coarse search {si+1}/{len(slides)} slides, {views:,} crops', flush=True)
+        if (si+1) % 50 == 0 or si+1 == len(slides):
+            print(f'Coarse search {si+1}/{len(slides)} slides, {views:,} crops, '
+                  f'{time.perf_counter()-begin:.0f} s', flush=True)
+        if checkpoint is not None and ((si+1) % CHECKPOINT_EVERY == 0 or si+1 == len(slides)):
+            save(si+1)
     return pools.ranked(), shape_pools.ranked(), dict(coarse_seconds=time.perf_counter()-begin,
                                                      crops=views, device=str(dev), coarse_width=width)
 
@@ -190,7 +259,11 @@ def tissue_share(slide, p, w=24):
 
 
 def prior(slide, p):
-    return GLASS_WEIGHT*float(np.clip((.3 - tissue_share(slide, p))/.3, 0, 1))
+    """Selection-only adjustments: glass and pen marks cost, colour earns."""
+    cost = GLASS_WEIGHT*float(np.clip((.3 - tissue_share(slide, p))/.3, 0, 1))
+    if slide.marks.any():
+        cost += MARK_WEIGHT*float(np.clip(mark_shares(slide, [values(p)])[0]/.02, 0, 1))
+    return cost - COLOUR_BONUS*vivid(slide)
 
 
 def neighbors(p, slide, rng, count, scale):
@@ -199,8 +272,7 @@ def neighbors(p, slide, rng, count, scale):
     for dx, dy, dw, da, ds in delta:
         rows.append(replace(p, x_um=p.x_um+dx*p.width_um*.09, y_um=p.y_um+dy*p.width_um*.09,
                             width_um=float(np.clip(p.width_um*np.exp(dw*.13), *slide.width_clip)),
-                            angle_deg=float((p.angle_deg+da*11+180) % 360-180),
-                            smooth=float(np.clip(p.smooth*np.exp(ds*.45), *SMOOTH_RANGE))))
+                            angle_deg=float((p.angle_deg+da*11+180) % 360-180)))
     ok = inside([values(q) for q in rows], slide.size_um)
     return [q for q, keep in zip(rows, ok) if keep]
 
@@ -241,10 +313,8 @@ def refine(slides, poses, target, rng):
         cands = poses + [c for p in poses for c in neighbors(p, slides[p.slide], rng, n, scale)]
         small = np.stack([field(slides[c.slide], c, REFINE_W, REFINE_W*3//4) for c in cands])
         small = np.clip(np.rint(small), 0, 255).astype(np.uint8)
-        inv = np.array([c.invert for c in cands])
-        levels, iou = fit_levels(small, low, inv)
-        soft = np.clip((small.astype(np.float32) - levels[:, None, None])/62 + .5, 0, 1)
-        soft = np.ascontiguousarray(np.where(inv[:, None, None], 1-soft, soft), dtype=np.float32)
+        levels, iou = fit_levels(small, low, np.zeros(len(cands), bool), LEVEL_RANGE)
+        soft = np.ascontiguousarray(np.clip((small.astype(np.float32) - levels[:, None, None])/62 + .5, 0, 1))
         agreement = 1 - np.abs(soft - low.astype(np.float32)/255).mean(axis=(1, 2))
         dx, dy = np.diff(soft, axis=2), np.diff(soft, axis=1)
         gn = np.maximum(np.sqrt((dx*dx).sum(axis=(1, 2)) + (dy*dy).sum(axis=(1, 2))), 1e-3)
@@ -256,19 +326,33 @@ def refine(slides, poses, target, rng):
         parts += [(~pred[:, black.ravel()]).mean(axis=1)] if black.any() else []
         detail = np.mean(parts, axis=0) if parts else iou
         quality = .35*iou + .08*agreement + .17*edge + .20*local + .20*detail
-        quality -= np.array([prior(slides[c.slide], c) for c in cands])
+        quality -= np.array([prior(slides[c.slide], c) for c in cands]) + contrast_cost(small, low >= 128)
         poses = choose_seeds(cands, quality, k)
     return poses
+
+
+def contrast(images, white):
+    """Mean displayed brightness on the target's white minus on its black, 0..1."""
+    flat = np.asarray(images, np.float32).reshape(len(images), -1) / 255
+    w = white.ravel()
+    if w.all() or not w.any():
+        return np.ones(len(flat), np.float32)
+    # The video's contrast factor scales every difference from the background equally.
+    return np.clip((flat[:, w].mean(axis=1) - flat[:, ~w].mean(axis=1)) * STRETCH, -1, 1)
+
+
+def contrast_cost(images, white):
+    return CONTRAST_WEIGHT*np.clip(CONTRAST - contrast(images, white), 0, None)
 
 
 def evaluate(slides, p, target):
     from .geometry import silhouette
     s = slides[p.slide]
     raw = np.clip(np.rint(field(s, p, METRIC_W*2, METRIC_W*3//2)), 0, 255).astype(np.uint8)
-    level, _ = fit_levels(raw[None], cv2.resize(target, (raw.shape[1], raw.shape[0])), [p.invert])
+    level, _ = fit_levels(raw[None], cv2.resize(target, (raw.shape[1], raw.shape[0])), [False], LEVEL_RANGE)
     best = None
     for offset in (-8, -4, 0, 4, 8):
-        lv = float(np.clip(level[0] + offset, .5, 254.5))
+        lv = float(np.clip(level[0] + offset, *LEVEL_RANGE))
         image = silhouette(s, p, lv, METRIC_W, METRIC_W*3//4)
         metrics = score_image(image, target)
         if best is None or metrics['score'] > best['metrics']['score']:
@@ -276,7 +360,9 @@ def evaluate(slides, p, target):
     # Reported only, for comparison with ikuto32's Earth/Moon edition: NCC at 32 x 24.
     # (Their Earth metric, mean foreground/background IoU at 128, is 'miou' here.)
     best['metrics']['ncc_32x24'] = ncc(down(best_image, 32), down(target, 32))
-    best['objective'] = best['metrics']['score'] - prior(s, p)
+    shown = cv2.resize(raw, (METRIC_W, METRIC_W*3//4), interpolation=cv2.INTER_AREA)
+    best['metrics']['contrast'] = float(contrast(shown[None], target >= 128)[0])
+    best['objective'] = best['metrics']['score'] - prior(s, p) - float(contrast_cost(shown[None], target >= 128)[0])
     return best
 
 
@@ -314,8 +400,7 @@ def switch_cost(a, b):
         return CUT_COST
     distance = np.hypot(a.x_um-b.x_um, a.y_um-b.y_um)/a.width_um
     turn = abs((a.angle_deg-b.angle_deg+180) % 360-180)/90
-    return min(CUT_COST, .018*(distance + turn + abs(np.log(b.width_um/a.width_um))
-                               + .5*abs(np.log(b.smooth/a.smooth))))
+    return min(CUT_COST, .018*(distance + turn + abs(np.log(b.width_um/a.width_um))))
 
 
 def sequence(choices):
@@ -414,7 +499,8 @@ def pipeline(slides, targets, seed, samples, coarse_width=COARSE_W, device='auto
     if saved:
         pools, shape_pools, stats = saved
     else:
-        pools, shape_pools, stats = retrieve(slides, targets, seed, samples, coarse_width, device)
+        partial = None if cache is None else cache.with_name(cache.name.replace('.json.gz', '') + '-partial.pt')
+        pools, shape_pools, stats = retrieve(slides, targets, seed, samples, coarse_width, device, partial, cache_key)
         MPS_USED = MPS_USED or stats['device'] == 'mps'
         if cache is not None:
             save_retrieval(cache, cache_key, pools, shape_pools, stats)

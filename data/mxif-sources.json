@@ -1,0 +1,1790 @@
+{
+ "slides": [
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2333800755.566110932.1655896242483.4.0",
+   "patient": "HTA7_972",
+   "site": "Sigmoid colon",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.5997910247169997,
+   "width": 9029,
+   "height": 5483,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc33e647-80fb-4feb-83ec-a1e8ec77ae62/2b54317f-c73d-43ca-be40-b2e9679a3d70.dcm",
+     "bytes": 113256318
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc33e647-80fb-4feb-83ec-a1e8ec77ae62/918d0788-cab8-4239-b0fc-ec9dd84edf51.dcm",
+     "bytes": 113256238
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc33e647-80fb-4feb-83ec-a1e8ec77ae62/abc1d25a-8cf4-414d-88db-2b0152690155.dcm",
+     "bytes": 113256256
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc33e647-80fb-4feb-83ec-a1e8ec77ae62/73b6bc1e-db08-45b6-bbeb-8ac438fadf95.dcm",
+     "bytes": 113256378
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc33e647-80fb-4feb-83ec-a1e8ec77ae62/c7a1fe6d-0a16-4bdb-a1cc-b8537ed9b276.dcm",
+     "bytes": 113256488
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc33e647-80fb-4feb-83ec-a1e8ec77ae62/ac15a14f-c4b1-438e-984b-16234ec9491a.dcm",
+     "bytes": 113256504
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2335350246.1827777996.1655897791974.4.0",
+   "patient": "HTA7_947",
+   "site": "Rectosigmoid junction",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599844259792,
+   "width": 7163,
+   "height": 5744,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/7f8185e9-4ffb-4ae5-aa5b-f5b1789587e3/eb81c6d9-e485-4940-91d9-169f75e10fcf.dcm",
+     "bytes": 88090320
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/7f8185e9-4ffb-4ae5-aa5b-f5b1789587e3/734421ee-4a95-4db2-800f-b2a3daae1718.dcm",
+     "bytes": 88090250
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/7f8185e9-4ffb-4ae5-aa5b-f5b1789587e3/cd98713f-63b7-448a-bd6d-dd43920da670.dcm",
+     "bytes": 88090268
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/7f8185e9-4ffb-4ae5-aa5b-f5b1789587e3/22b21c2a-cc35-4559-ad8f-b5a5b72ad9db.dcm",
+     "bytes": 88090390
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/7f8185e9-4ffb-4ae5-aa5b-f5b1789587e3/4d1d415f-1d6e-4689-8520-eeca78e0f9db.dcm",
+     "bytes": 88090490
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/7f8185e9-4ffb-4ae5-aa5b-f5b1789587e3/b3001679-d5d7-49ad-a149-ad6b4e628357.dcm",
+     "bytes": 88090516
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2336236735.1380885418.1655898678463.4.0",
+   "patient": "HTA7_931",
+   "site": "Transverse colon",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599935001625,
+   "width": 9651,
+   "height": 5222,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/24e6f04d-4ff9-46b3-89f7-e3f3e601a6ec/da61942a-9278-436b-a4fa-23a76dbed5da.dcm",
+     "bytes": 125839320
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/24e6f04d-4ff9-46b3-89f7-e3f3e601a6ec/0b619f73-67f6-418e-b105-1fe20b38c5ed.dcm",
+     "bytes": 125839250
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/24e6f04d-4ff9-46b3-89f7-e3f3e601a6ec/96c0a18a-b4fb-47e6-9625-394ccc5d3c7e.dcm",
+     "bytes": 125839268
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/24e6f04d-4ff9-46b3-89f7-e3f3e601a6ec/0ff96b4c-c48c-430d-98c0-3e828c38d225.dcm",
+     "bytes": 125839390
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/24e6f04d-4ff9-46b3-89f7-e3f3e601a6ec/7636afb8-3039-4fd8-a155-4d1dd2bae36b.dcm",
+     "bytes": 125839490
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/24e6f04d-4ff9-46b3-89f7-e3f3e601a6ec/ab19fd43-ab39-4e7b-8652-28a2cdd70e74.dcm",
+     "bytes": 125839516
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2338218239.733521778.1655900659967.4.0",
+   "patient": "HTA7_989",
+   "site": "Transverse colon",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599863013171,
+   "width": 9029,
+   "height": 4963,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/29deb524-f3e7-4727-acad-d001b119d3cb/d55f8455-d66d-4325-843d-bcc413e520d4.dcm",
+     "bytes": 94381808
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/29deb524-f3e7-4727-acad-d001b119d3cb/1ace8dcd-e752-45a6-96b2-46ca4ecee28a.dcm",
+     "bytes": 94381728
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/29deb524-f3e7-4727-acad-d001b119d3cb/22a5d925-ce70-4c1b-b56d-b62980899e9d.dcm",
+     "bytes": 94381746
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/29deb524-f3e7-4727-acad-d001b119d3cb/2a3ce543-7a61-45e6-b4c4-ae0556831165.dcm",
+     "bytes": 94381868
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/29deb524-f3e7-4727-acad-d001b119d3cb/0afdae5a-1f3a-489b-b266-40f1f6d4c067.dcm",
+     "bytes": 94381978
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/29deb524-f3e7-4727-acad-d001b119d3cb/02db2746-ebd1-44fa-a3bc-8ca30d6d49d9.dcm",
+     "bytes": 94381994
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2339926922.537408935.1655902368650.4.0",
+   "patient": "HTA7_932",
+   "site": "Sigmoid colon",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599935001625,
+   "width": 9341,
+   "height": 4962,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/9470d416-17e6-4630-9af6-53d346b7e104/35b43967-5625-4975-a583-e035ede330be.dcm",
+     "bytes": 104867644
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/9470d416-17e6-4630-9af6-53d346b7e104/ea3e133f-b55d-4f3b-9582-bc08f9402ea6.dcm",
+     "bytes": 104867564
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/9470d416-17e6-4630-9af6-53d346b7e104/cd529511-5e9b-48f3-a60d-1387423ea6bd.dcm",
+     "bytes": 104867582
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/9470d416-17e6-4630-9af6-53d346b7e104/61caba44-a044-4b6b-9b55-abb473ca5edb.dcm",
+     "bytes": 104867704
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/9470d416-17e6-4630-9af6-53d346b7e104/6cb16cfc-1baa-404a-8d92-3689c43ca5f2.dcm",
+     "bytes": 104867814
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/9470d416-17e6-4630-9af6-53d346b7e104/3e288d90-ebca-42ce-8bf3-1d9e3b28ec43.dcm",
+     "bytes": 104867830
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2341534466.1727676165.1655903976194.4.0",
+   "patient": "HTA7_927",
+   "site": "Sigmoid colon",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599791056602,
+   "width": 9031,
+   "height": 5228,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/faf450a7-fd10-40ee-9166-d3f0c6adcdb7/0abc9ac5-0ac7-40fa-b6df-84f9b9543ffb.dcm",
+     "bytes": 113256326
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/faf450a7-fd10-40ee-9166-d3f0c6adcdb7/76f3171e-3ce9-4291-a3f5-cbb43a34365e.dcm",
+     "bytes": 113256256
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/faf450a7-fd10-40ee-9166-d3f0c6adcdb7/79113e2d-3065-4e62-a039-8f346014be68.dcm",
+     "bytes": 113256274
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/faf450a7-fd10-40ee-9166-d3f0c6adcdb7/c7af94bf-440e-44a5-bdbe-6d476bd095a1.dcm",
+     "bytes": 113256396
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/faf450a7-fd10-40ee-9166-d3f0c6adcdb7/5d77e3b9-a9f6-4642-b1e2-74be95588bfd.dcm",
+     "bytes": 113256496
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/faf450a7-fd10-40ee-9166-d3f0c6adcdb7/f40f6a35-76b6-4822-9fbe-dd346f176f6d.dcm",
+     "bytes": 113256522
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2343322182.1764456793.1655905763910.4.0",
+   "patient": "HTA7_920",
+   "site": "Rectum",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599935001625,
+   "width": 6230,
+   "height": 6524,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc078201-b5c5-47d1-92da-3c81dd8cc2c5/b248e18d-29bc-476e-b28b-1f55cb69669d.dcm",
+     "bytes": 102770478
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc078201-b5c5-47d1-92da-3c81dd8cc2c5/98542950-174a-4262-acad-fe5307936c1f.dcm",
+     "bytes": 102770408
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc078201-b5c5-47d1-92da-3c81dd8cc2c5/f8ea6f97-61fa-44fc-9a9d-ce28f15ac05b.dcm",
+     "bytes": 102770426
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc078201-b5c5-47d1-92da-3c81dd8cc2c5/8a235cbe-1b5f-4cb7-8629-1f8074ba3839.dcm",
+     "bytes": 102770548
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc078201-b5c5-47d1-92da-3c81dd8cc2c5/675297bc-73fc-499a-bc23-5da2e25793fc.dcm",
+     "bytes": 102770648
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/fc078201-b5c5-47d1-92da-3c81dd8cc2c5/fd5c65c6-d1eb-4b86-8cf1-38fdd56f33fc.dcm",
+     "bytes": 102770674
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2344794501.795090168.1655907236229.4.0",
+   "patient": "HTA7_926",
+   "site": "Rectum",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599808471792,
+   "width": 10274,
+   "height": 6005,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/969f7508-a387-4fae-bc8c-3b32b3304d6b/08a4ed9c-8627-48b7-9d42-51c048180851.dcm",
+     "bytes": 138422326
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/969f7508-a387-4fae-bc8c-3b32b3304d6b/7862e9b4-1c52-4a25-887d-0dd7e4f245d2.dcm",
+     "bytes": 138422246
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/969f7508-a387-4fae-bc8c-3b32b3304d6b/adf5938b-838d-4a97-b92f-161365202bbc.dcm",
+     "bytes": 138422264
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/969f7508-a387-4fae-bc8c-3b32b3304d6b/5a05ac18-d737-43d8-a70a-cc52c5349728.dcm",
+     "bytes": 138422386
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/969f7508-a387-4fae-bc8c-3b32b3304d6b/9a5b3f51-084c-4f0b-b6dc-b9725750f526.dcm",
+     "bytes": 138422496
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/969f7508-a387-4fae-bc8c-3b32b3304d6b/4f08ceb3-5c48-459e-bb59-57d292efda32.dcm",
+     "bytes": 138422512
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2347249348.1148593387.1655909691076.4.0",
+   "patient": "HTA7_982",
+   "site": "Cecum",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599873578099,
+   "width": 10582,
+   "height": 4963,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/0ab719e1-824e-4fd9-9987-3d0e023a7723/41a41184-52bb-46c7-ad65-817069dec2ee.dcm",
+     "bytes": 115353202
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/0ab719e1-824e-4fd9-9987-3d0e023a7723/39aab055-cfd3-45a4-80e9-6011e571f423.dcm",
+     "bytes": 115353132
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/0ab719e1-824e-4fd9-9987-3d0e023a7723/a7a711e9-b995-43b4-8ad2-7de34f84d4dc.dcm",
+     "bytes": 115353232
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/0ab719e1-824e-4fd9-9987-3d0e023a7723/d19a19e6-0b5d-48a1-b05e-8364503101bf.dcm",
+     "bytes": 115353272
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/0ab719e1-824e-4fd9-9987-3d0e023a7723/74370cff-a46d-439c-89a9-8cc2483b3643.dcm",
+     "bytes": 115353372
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/0ab719e1-824e-4fd9-9987-3d0e023a7723/e72dada2-2386-4a53-872a-dfc11c967d30.dcm",
+     "bytes": 115353398
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2349207558.1001768372.1655911649286.4.0",
+   "patient": "HTA7_934",
+   "site": "Rectosigmoid junction",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599800289967,
+   "width": 9650,
+   "height": 3658,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/8804b3f9-be42-4741-96e3-533a6b9f3527/83098f21-555e-4f3b-8ea3-7856b26574ba.dcm",
+     "bytes": 83895984
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/8804b3f9-be42-4741-96e3-533a6b9f3527/be3b9d76-11f8-492b-ab4a-08220175d1d3.dcm",
+     "bytes": 83895914
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/8804b3f9-be42-4741-96e3-533a6b9f3527/936bc03e-f284-4c2b-9269-23dac69c265c.dcm",
+     "bytes": 83895932
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/8804b3f9-be42-4741-96e3-533a6b9f3527/ed601044-40f6-469e-81c0-a8b12b503468.dcm",
+     "bytes": 83896054
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/8804b3f9-be42-4741-96e3-533a6b9f3527/113e5975-9608-4cc6-bc1c-be813f9cb4c7.dcm",
+     "bytes": 83896154
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/8804b3f9-be42-4741-96e3-533a6b9f3527/933b12b7-5805-47a8-a1df-195af665a4f8.dcm",
+     "bytes": 83896180
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2349996087.1135814742.1655912437815.4.0",
+   "patient": "HTA7_922",
+   "site": "Transverse colon",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.5998401550250003,
+   "width": 6853,
+   "height": 5746,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/9ae8a7ba-20cf-48d4-81a0-7f9e58241479/17a6d537-e803-4f5e-9f6c-63724eb8eaa9.dcm",
+     "bytes": 88090310
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/9ae8a7ba-20cf-48d4-81a0-7f9e58241479/573b08d4-e491-41b7-b93f-937444372858.dcm",
+     "bytes": 88090240
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/9ae8a7ba-20cf-48d4-81a0-7f9e58241479/f212a70f-2b06-44be-90ab-266cde48f9b5.dcm",
+     "bytes": 88090258
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/9ae8a7ba-20cf-48d4-81a0-7f9e58241479/68ff924a-075e-4d61-bda9-c62ef1852949.dcm",
+     "bytes": 88090380
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/9ae8a7ba-20cf-48d4-81a0-7f9e58241479/e973d657-4675-4191-abc0-13e8b20968f4.dcm",
+     "bytes": 88090480
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/9ae8a7ba-20cf-48d4-81a0-7f9e58241479/cd850a09-504d-480e-bb79-9d904ae814e4.dcm",
+     "bytes": 88090506
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2351537988.1691156399.1655913979716.4.0",
+   "patient": "HTA7_940",
+   "site": "Appendix",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.59965693371,
+   "width": 4675,
+   "height": 6791,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/32fb01b9-d7af-4033-a8e9-924f1ff138f0/e4372c31-a094-42d4-a1fa-a453ece6b063.dcm",
+     "bytes": 73410038
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/32fb01b9-d7af-4033-a8e9-924f1ff138f0/53d545ed-b691-4d74-8bd9-49dd1d72ea81.dcm",
+     "bytes": 73409968
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/32fb01b9-d7af-4033-a8e9-924f1ff138f0/7de49739-9264-4b69-9658-b6660e548485.dcm",
+     "bytes": 73409986
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/32fb01b9-d7af-4033-a8e9-924f1ff138f0/a1ef2800-7ba4-4616-b3cb-ad8c6a151531.dcm",
+     "bytes": 73410108
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/32fb01b9-d7af-4033-a8e9-924f1ff138f0/b27774ac-4cd8-4c4a-87db-6aeecb285295.dcm",
+     "bytes": 73410208
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/32fb01b9-d7af-4033-a8e9-924f1ff138f0/54517c17-49b1-481c-b0d8-43fc6ce52108.dcm",
+     "bytes": 73410234
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2354479345.898820832.1655916921073.4.0",
+   "patient": "HTA7_925",
+   "site": "Sigmoid colon",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599869748764,
+   "width": 9961,
+   "height": 5485,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/2ef04eea-f6fe-4982-8f7f-774c0fbc7e78/79d3b28f-aec4-405e-aa27-b7331bcb92f2.dcm",
+     "bytes": 125839326
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/2ef04eea-f6fe-4982-8f7f-774c0fbc7e78/b1ee656f-d3c9-47e6-82a8-1cf202d6f86d.dcm",
+     "bytes": 125839246
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/2ef04eea-f6fe-4982-8f7f-774c0fbc7e78/0bdfbbc1-5457-440d-b306-a6233a34dc92.dcm",
+     "bytes": 125839264
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/2ef04eea-f6fe-4982-8f7f-774c0fbc7e78/a68a5cde-1c4f-4e30-8137-d72726339f47.dcm",
+     "bytes": 125839386
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/2ef04eea-f6fe-4982-8f7f-774c0fbc7e78/fec35d0d-aa30-4b43-b78c-5b73e790e6a1.dcm",
+     "bytes": 125839496
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/2ef04eea-f6fe-4982-8f7f-774c0fbc7e78/5d8ae4fb-5120-4325-a077-f1142daea8b3.dcm",
+     "bytes": 125839512
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2356610445.548875431.1655919052173.4.0",
+   "patient": "HTA7_966",
+   "site": "Sigmoid colon",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.599684526191,
+   "width": 7785,
+   "height": 6263,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/d4664fad-d4fb-4473-b9ed-0c52502fba29/1da1a429-754c-4897-84e2-b67611ae0afa.dcm",
+     "bytes": 117450654
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/d4664fad-d4fb-4473-b9ed-0c52502fba29/d65573fd-5a33-4d72-b0f0-4fca60003d85.dcm",
+     "bytes": 117450574
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/d4664fad-d4fb-4473-b9ed-0c52502fba29/43709aa9-f0d1-451c-81aa-fb4c94c095d7.dcm",
+     "bytes": 117450592
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/d4664fad-d4fb-4473-b9ed-0c52502fba29/d7e70f26-9bda-47d4-882a-c052b3accb68.dcm",
+     "bytes": 117450714
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/d4664fad-d4fb-4473-b9ed-0c52502fba29/1dad4ca2-0a30-4905-9fa0-dac21c5db0ea.dcm",
+     "bytes": 117450824
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/d4664fad-d4fb-4473-b9ed-0c52502fba29/403120e2-88ea-4db9-9f3d-09f6d05d6842.dcm",
+     "bytes": 117450840
+    }
+   ]
+  },
+  {
+   "collection": "htan_hms",
+   "series": "1.3.6.1.4.1.5962.99.1.2358547573.1319252942.1655920989301.4.0",
+   "patient": "HTA7_963",
+   "site": "Rectum",
+   "doi": "10.5281/zenodo.12666872",
+   "licence": "CC BY 4.0",
+   "um": 2.5997030026659997,
+   "width": 8405,
+   "height": 6007,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DNA",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/42d075f2-de7d-4bb6-9ae6-db1a6aa37116/940b6c80-a48f-4093-be8a-60043e5b8b2b.dcm",
+     "bytes": 113256320
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Pan-cytokeratin",
+     "id": "10",
+     "url": "https://idc-open-data.s3.amazonaws.com/42d075f2-de7d-4bb6-9ae6-db1a6aa37116/8bb47834-4461-4494-ab3c-3d04bcc3923d.dcm",
+     "bytes": 113256250
+    },
+    {
+     "role": "stroma",
+     "colour": [
+      1.0,
+      0.1,
+      0.1
+     ],
+     "name": "Aortic smooth muscle actin",
+     "id": "11",
+     "url": "https://idc-open-data.s3.amazonaws.com/42d075f2-de7d-4bb6-9ae6-db1a6aa37116/45505c75-0e87-4af2-8540-fd01d5123203.dcm",
+     "bytes": 113256268
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "5",
+     "url": "https://idc-open-data.s3.amazonaws.com/42d075f2-de7d-4bb6-9ae6-db1a6aa37116/649028ae-49ba-4f47-926f-9f29f1106bf0.dcm",
+     "bytes": 113256390
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "31",
+     "url": "https://idc-open-data.s3.amazonaws.com/42d075f2-de7d-4bb6-9ae6-db1a6aa37116/d78ce3db-00c1-45ed-ae90-cce128737e93.dcm",
+     "bytes": 113256490
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Antigen Ki67",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/42d075f2-de7d-4bb6-9ae6-db1a6aa37116/c04e50f5-89e0-4fca-8207-7f3bfc4e0b9f.dcm",
+     "bytes": 113256516
+    }
+   ]
+  },
+  {
+   "collection": "htan_ohsu",
+   "series": "1.3.6.1.4.1.5962.99.1.2004658766.495663154.1655567100494.4.0",
+   "patient": "HTA9_1",
+   "site": "Bone",
+   "doi": "10.5281/zenodo.12689950",
+   "licence": "CC BY 4.0",
+   "um": 1.3000291793860002,
+   "width": 11138,
+   "height": 5556,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DAPI1",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/21dee502-6b6c-486d-9213-f04c27ff79ff/aca5d616-2aeb-467d-8c36-102e89e66476.dcm",
+     "bytes": 138421358
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Ecad",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/21dee502-6b6c-486d-9213-f04c27ff79ff/ee299337-2a26-4cf1-8bfa-5c4c131f8477.dcm",
+     "bytes": 138421248
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "19",
+     "url": "https://idc-open-data.s3.amazonaws.com/21dee502-6b6c-486d-9213-f04c27ff79ff/565f193c-025f-45ec-9c05-98d8be2f6efe.dcm",
+     "bytes": 138421390
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "28",
+     "url": "https://idc-open-data.s3.amazonaws.com/21dee502-6b6c-486d-9213-f04c27ff79ff/dffbccc6-971d-4675-a971-4c9ccaeb2f37.dcm",
+     "bytes": 138421172
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Ki67",
+     "id": "3",
+     "url": "https://idc-open-data.s3.amazonaws.com/21dee502-6b6c-486d-9213-f04c27ff79ff/58260dd6-dc79-4781-bd94-209af700430b.dcm",
+     "bytes": 138421370
+    }
+   ]
+  },
+  {
+   "collection": "htan_ohsu",
+   "series": "1.3.6.1.4.1.5962.99.1.2009575316.1796047989.1655572017044.4.0",
+   "patient": "HTA9_1",
+   "site": "Liver",
+   "doi": "10.5281/zenodo.12689950",
+   "licence": "CC BY 4.0",
+   "um": 1.3000764705880001,
+   "width": 4250,
+   "height": 2812,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DAPI1",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/6765a04c-dd2f-46f4-b5e8-8a62ff89f85b/e9f3974f-c9ef-4f61-ab50-ea2e85c0cbe7.dcm",
+     "bytes": 31465798
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Ecad",
+     "id": "24",
+     "url": "https://idc-open-data.s3.amazonaws.com/6765a04c-dd2f-46f4-b5e8-8a62ff89f85b/b175f718-a06f-456e-a1de-bc08895e0000.dcm",
+     "bytes": 31465700
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD45",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/6765a04c-dd2f-46f4-b5e8-8a62ff89f85b/4012400e-99d1-4327-8aa8-90c3d0d06a0c.dcm",
+     "bytes": 31465828
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "28",
+     "url": "https://idc-open-data.s3.amazonaws.com/6765a04c-dd2f-46f4-b5e8-8a62ff89f85b/dda304a4-062b-4efc-978a-0ed3cb63a33e.dcm",
+     "bytes": 31465612
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "PCNA",
+     "id": "6",
+     "url": "https://idc-open-data.s3.amazonaws.com/6765a04c-dd2f-46f4-b5e8-8a62ff89f85b/eeee836b-c8b4-41ea-9f00-52604dd018ce.dcm",
+     "bytes": 31465608
+    }
+   ]
+  },
+  {
+   "collection": "htan_ohsu",
+   "series": "1.3.6.1.4.1.5962.99.1.2010065184.1602976367.1655572506912.4.0",
+   "patient": "HTA9_1",
+   "site": "Bone",
+   "doi": "10.5281/zenodo.12689950",
+   "licence": "CC BY 4.0",
+   "um": 1.3001308373590001,
+   "width": 7452,
+   "height": 3236,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DAPI1",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/4ada40a0-b9da-4fde-89ff-401fd5ff1d57/c33b652c-6f9c-49ad-8674-f9a38d1379ef.dcm",
+     "bytes": 67117654
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Ecad",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/4ada40a0-b9da-4fde-89ff-401fd5ff1d57/51f8562d-11fa-4721-80a8-0b6999ad76a0.dcm",
+     "bytes": 67117554
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "19",
+     "url": "https://idc-open-data.s3.amazonaws.com/4ada40a0-b9da-4fde-89ff-401fd5ff1d57/fe0d3093-4621-4c6e-aa15-cd6b8aa05398.dcm",
+     "bytes": 67117686
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "28",
+     "url": "https://idc-open-data.s3.amazonaws.com/4ada40a0-b9da-4fde-89ff-401fd5ff1d57/572d8eb4-4988-463b-9d31-3b27c1831ec5.dcm",
+     "bytes": 67117468
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Ki67",
+     "id": "3",
+     "url": "https://idc-open-data.s3.amazonaws.com/4ada40a0-b9da-4fde-89ff-401fd5ff1d57/d5cbc8b8-26a0-4aee-8a61-f968af5517a9.dcm",
+     "bytes": 67117676
+    }
+   ]
+  },
+  {
+   "collection": "htan_ohsu",
+   "series": "1.3.6.1.4.1.5962.99.1.2012220826.2112022973.1655574662554.4.0",
+   "patient": "HTA9_1",
+   "site": "Liver",
+   "doi": "10.5281/zenodo.12689950",
+   "licence": "CC BY 4.0",
+   "um": 1.3001625,
+   "width": 2000,
+   "height": 5000,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DAPI1",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/4c2e786f-2d6c-4eda-8c27-9c336eceac47/a6046d28-48ed-4ff9-afc0-b7ddf4573c3f.dcm",
+     "bytes": 20979948
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Ecad",
+     "id": "24",
+     "url": "https://idc-open-data.s3.amazonaws.com/4c2e786f-2d6c-4eda-8c27-9c336eceac47/8b74af3e-a7b9-44a0-b1d5-57c0cdb8d3d9.dcm",
+     "bytes": 20979850
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD45",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/4c2e786f-2d6c-4eda-8c27-9c336eceac47/7f4a5c78-0748-48a2-82c2-4795e1e38166.dcm",
+     "bytes": 20979978
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "28",
+     "url": "https://idc-open-data.s3.amazonaws.com/4c2e786f-2d6c-4eda-8c27-9c336eceac47/c08caea3-62c3-4c69-899b-22becf42c3c9.dcm",
+     "bytes": 20979762
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "PCNA",
+     "id": "6",
+     "url": "https://idc-open-data.s3.amazonaws.com/4c2e786f-2d6c-4eda-8c27-9c336eceac47/dc55ef68-2fc4-4f55-9237-ddc36b84dc75.dcm",
+     "bytes": 20979758
+    }
+   ]
+  },
+  {
+   "collection": "htan_ohsu",
+   "series": "1.3.6.1.4.1.5962.99.1.2012841855.2045985715.1655575283583.4.0",
+   "patient": "HTA9_1",
+   "site": "Liver",
+   "doi": "10.5281/zenodo.12689950",
+   "licence": "CC BY 4.0",
+   "um": 1.3,
+   "width": 2971,
+   "height": 2735,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DAPI1",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/34dee460-55c1-4dd1-ac20-877895f5b64a/708e75ea-8919-41d6-bbef-7c0eec9cda9d.dcm",
+     "bytes": 18882768
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Ecad",
+     "id": "24",
+     "url": "https://idc-open-data.s3.amazonaws.com/34dee460-55c1-4dd1-ac20-877895f5b64a/fe35f226-34f7-4352-88bd-d933b9f34d20.dcm",
+     "bytes": 18882670
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD45",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/34dee460-55c1-4dd1-ac20-877895f5b64a/24fc81a8-8a16-4252-9a2f-9fe190bbf750.dcm",
+     "bytes": 18882798
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "28",
+     "url": "https://idc-open-data.s3.amazonaws.com/34dee460-55c1-4dd1-ac20-877895f5b64a/01523c02-8565-477b-85c8-64bd43d04cfa.dcm",
+     "bytes": 18882582
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "PCNA",
+     "id": "6",
+     "url": "https://idc-open-data.s3.amazonaws.com/34dee460-55c1-4dd1-ac20-877895f5b64a/c5058049-19bf-4239-844e-4ebaf0ee5850.dcm",
+     "bytes": 18882578
+    }
+   ]
+  },
+  {
+   "collection": "htan_ohsu",
+   "series": "1.3.6.1.4.1.5962.99.1.2013254288.1372340956.1655575696016.4.0",
+   "patient": "HTA9_1",
+   "site": "Liver",
+   "doi": "10.5281/zenodo.12689950",
+   "licence": "CC BY 4.0",
+   "um": 1.3,
+   "width": 3275,
+   "height": 3450,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DAPI1",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/c462db0f-ffaa-44bd-ac1e-35a31da50b3c/5115e667-29cf-4ac1-bd8d-7a7fd84e559f.dcm",
+     "bytes": 33562944
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Ecad",
+     "id": "24",
+     "url": "https://idc-open-data.s3.amazonaws.com/c462db0f-ffaa-44bd-ac1e-35a31da50b3c/26ede652-9524-4bb4-a63f-a5c81111a976.dcm",
+     "bytes": 33562846
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD45",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/c462db0f-ffaa-44bd-ac1e-35a31da50b3c/b5ebcf8b-f50d-4090-8c0c-f4bfab838306.dcm",
+     "bytes": 33562974
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "28",
+     "url": "https://idc-open-data.s3.amazonaws.com/c462db0f-ffaa-44bd-ac1e-35a31da50b3c/ee875e38-574d-44df-8ddd-28606958feef.dcm",
+     "bytes": 33562758
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "PCNA",
+     "id": "6",
+     "url": "https://idc-open-data.s3.amazonaws.com/c462db0f-ffaa-44bd-ac1e-35a31da50b3c/cefa4164-3dce-48b6-8b33-9a369313ec46.dcm",
+     "bytes": 33562754
+    }
+   ]
+  },
+  {
+   "collection": "htan_ohsu",
+   "series": "1.3.6.1.4.1.5962.99.1.2013779705.1546490180.1655576221433.4.0",
+   "patient": "HTA9_1",
+   "site": "Bone",
+   "doi": "10.5281/zenodo.12689950",
+   "licence": "CC BY 4.0",
+   "um": 1.3005115424970002,
+   "width": 1906,
+   "height": 1903,
+   "channels": [
+    {
+     "role": "DNA",
+     "colour": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "name": "DAPI1",
+     "id": "0",
+     "url": "https://idc-open-data.s3.amazonaws.com/7cb02fca-6b69-4e5b-aabf-3ef4c9ef509a/78faa8c3-c628-491f-9a58-4b133818c713.dcm",
+     "bytes": 8396950
+    },
+    {
+     "role": "epithelium",
+     "colour": [
+      0.0,
+      1.0,
+      0.2
+     ],
+     "name": "Ecad",
+     "id": "9",
+     "url": "https://idc-open-data.s3.amazonaws.com/7cb02fca-6b69-4e5b-aabf-3ef4c9ef509a/61542ba7-f63a-45f2-917a-c781e7d26e47.dcm",
+     "bytes": 8396850
+    },
+    {
+     "role": "immune cells",
+     "colour": [
+      1.0,
+      0.8,
+      0.0
+     ],
+     "name": "CD3",
+     "id": "19",
+     "url": "https://idc-open-data.s3.amazonaws.com/7cb02fca-6b69-4e5b-aabf-3ef4c9ef509a/ae3bda75-0d83-4919-b01d-e23a7ea4102c.dcm",
+     "bytes": 8396982
+    },
+    {
+     "role": "vessels",
+     "colour": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "name": "CD31",
+     "id": "28",
+     "url": "https://idc-open-data.s3.amazonaws.com/7cb02fca-6b69-4e5b-aabf-3ef4c9ef509a/2167b09d-6e24-4355-a235-7e11cf619e72.dcm",
+     "bytes": 8396764
+    },
+    {
+     "role": "proliferation",
+     "colour": [
+      0.0,
+      1.0,
+      1.0
+     ],
+     "name": "Ki67",
+     "id": "3",
+     "url": "https://idc-open-data.s3.amazonaws.com/7cb02fca-6b69-4e5b-aabf-3ef4c9ef509a/33eec51d-7b31-47b8-9a8f-d7d8619306cb.dcm",
+     "bytes": 8396972
+    }
+   ]
+  }
+ ]
+}

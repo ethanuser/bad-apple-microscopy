@@ -17,9 +17,10 @@ def frames(start, seconds, fps):
         spec = json.loads(subprocess.check_output([
             'ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
             'stream=r_frame_rate,nb_frames', '-of', 'json', str(VIDEO)]))['streams'][0]
-    except FileNotFoundError:
-        # Clusters may lack FFmpeg. OpenCV's bundled decoder reports the same
-        # 30000/1001 rate and 6,955 frames for the pinned file.
+    except OSError:
+        # Clusters may lack FFmpeg, or have an unreadable folder on PATH (EACCES).
+        # OpenCV's bundled decoder reports the same 30000/1001 rate and 6,955 frames
+        # for the pinned file.
         spec = dict(r_frame_rate=str(Fraction(cap.get(cv2.CAP_PROP_FPS)).limit_denominator(1001)),
                     nb_frames=int(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
     rate = Fraction(spec['r_frame_rate'])

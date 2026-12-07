@@ -29,11 +29,12 @@ def report(output, record):
         rows.append(f"| {title} | {m['miou']:.3f} | {m['boundary_f1']:.3f} | {m['detail']:.3f} | {m['ncc']:.3f} | "
                     f"{m['score']:.3f} | {len(set(slides))} | {changes} |")
     tissues = Counter(r['silhouette']['tissue'] for r in frames)
+    groups = Counter(group_of(record['slides'][r['silhouette']['pose']['slide']]) for r in frames)
     channels = Counter(r['silhouette']['channel'] for r in frames)
     out = [
         '# Matching results', '',
         f"{len(frames)} frames from {cfg['start']:.1f} to {cfg['start']+cfg['seconds']:.1f} s at {cfg['fps']} fps, "
-        f"searched against {len(record['slides'])} GTEx H&E slides ({len({s['tissue'] for s in record['slides']})} tissues). "
+        f"searched against {bank_summary(record['slides'])}. "
         f"Coarse retrieval scored {bench['crops']:,} stain-channel fields on {bench['device'].upper()} "
         f"in {bench['coarse_seconds']:.0f} s with {bench['coarse_width']}-pixel thumbnails.", '',
         '| Matcher | Balanced IoU | Boundary F1 | Thin detail | Grayscale NCC | Similarity | Slides used | Slide changes |',
@@ -41,8 +42,24 @@ def report(output, record):
         'Similarity is 28% balanced IoU, 27% boundary F1 (2 pixels at 96 × 72), 20% thin detail, 12.5% positive '
         'global NCC and 12.5% positive regional NCC, measured on the silhouette that sets the displayed field\'s tone.', '',
         earth_moon(frames), '',
+        'Image groups in the selected sequence: ' + ', '.join(f'{g} {n}' for g, n in groups.most_common()) + '.', '',
         'Tissues in the selected sequence: ' + ', '.join(f'{t} {n}' for t, n in tissues.most_common()) + '.', '',
         'Stain channels: ' + ', '.join(f'{c} {n}' for c, n in channels.most_common()) + '.', '',
         'Every pose, threshold and slide is in [matches.json](matches.json). Credits are in [CREDITS.md](CREDITS.md).', '']
     (output/'comparison.md').write_text('\n'.join(out))
     shutil.copyfile(ROOT/'CREDITS.md', output/'CREDITS.md')
+
+
+def group_of(meta):
+    """Group of a bank image, from its record: slides by stain, micrographs by group."""
+    if meta.get('group') and meta['group'] != 'Human tissue':
+        return meta['group']
+    stain = (meta.get('stain') or 'H&E').split(':')[0]
+    return f'Human tissue, {stain}'
+
+
+def bank_summary(slides):
+    groups = Counter(group_of(s) for s in slides)
+    sites = len({s['tissue'] for s in slides})
+    return (f"{len(slides):,} images ({', '.join(f'{g} {n:,}' for g, n in groups.most_common())}; "
+            f"{sites} tissues, cell types and organisms)")

@@ -80,12 +80,43 @@ TISSUES = {
     'Testis': dict(derive='testis', sex='male', approx=True),
 }
 
+# Anatomic sites of the other slide collections (tumours, antibody stains), mapped to
+# the GTEx entry whose organ they share. Those views light the organ only: a GTEx
+# sampling block would be another person's site, so none is drawn, and the site is
+# always marked approximate.
+SITE_ALIASES = {
+    'Kidney': 'Renal cortex', 'Colon': 'Transverse colon', 'Rectum': 'Sigmoid colon', 'Bladder': 'Urinary bladder',
+    'Brain': 'Cerebral cortex', 'Cerebrum': 'Cerebral cortex', 'Frontal lobe': 'Cerebral cortex',
+    'Temporal lobe': 'Cerebral cortex', 'Parietal lobe': 'Cerebral cortex', 'Occipital lobe': 'Cerebral cortex',
+    'Esophagus': 'Esophageal mucous membrane', 'Cervix': 'Exocervix', 'Adrenal cortex': 'Adrenal gland',
+    'Small intestine': 'Ileum', 'Bile duct': 'Liver', 'Peritoneum': 'Omentum', 'Head and Neck': 'Minor salivary gland',
+    'Head and neck': 'Minor salivary gland', 'Skin': 'Skin of lower leg', 'Uterine corpus': 'Uterus',
+}
+
+
+def atlas_key(tissue, collection=None):
+    """The TISSUES entry for a slide's body view, or None if it has no place there."""
+    if collection in (None, 'gtex'):
+        return tissue if tissue in TISSUES else None
+    base = SITE_ALIASES.get(tissue, tissue if tissue in TISSUES else None)
+    if base is None:
+        return None
+    key = f'{tissue} (approximate)'
+    if key not in TISSUES:
+        spec = {k: v for k, v in TISSUES[base].items() if k not in ('block', 'uberon', 'depth')}
+        if not (spec.get('organ') not in (None, 'skin') or spec.get('derive')):
+            return None
+        TISSUES[key] = dict(spec, approx=True)
+    return key
+
 GROIN_HALF_WIDTH = .07   # metres either side of the midline
 
 # Context organs drawn in every view, dim.
 CONTEXT = ('brain', 'lung', 'heart', 'liver', 'spleen', 'pancreas', 'Left kidney', 'Right kidney',
            'large intestine', 'small intestine', 'urinary bladder', 'uterus', 'prostate', 'trachea',
-           'blood vasculature', 'pelvis', 'spinal cord', 'Left mammary gland', 'Right mammary gland')
+           'blood vasculature', 'pelvis', 'spinal cord')
+# Organs never shown on their own in a close-up: the site is marked among its neighbours.
+NO_CLOSEUP = {'Left mammary gland', 'Right mammary gland'}
 
 
 def matrix(values):
@@ -144,12 +175,23 @@ class Body:
         pelvis = self.points('pelvis')
         if not len(pelvis):
             return
+        from scipy.spatial import ConvexHull
         lo = float(pelvis[:, 1].min())
         mid = float(np.median(pelvis[:, 0]))
+        removed = []
         for m in self.organs.get('skin', []):
             c = m.v[m.f].mean(axis=1)
             cut = (np.abs(c[:, 0] - mid) < GROIN_HALF_WIDTH) & (c[:, 1] > lo - .12) & (c[:, 1] < lo + .08)
+            removed.append(m.v[np.unique(m.f[cut])])
             m.f = m.f[~cut]
+        # A plain convex patch over the removed area, so the flat body outline has no hole.
+        pts = np.concatenate(removed) if removed else np.empty((0, 3))
+        if len(pts) >= 4:
+            hull = ConvexHull(pts)
+            v = pts[hull.vertices].astype(np.float32)
+            index = {k: i for i, k in enumerate(hull.vertices)}
+            faces = np.vectorize(index.get)(hull.simplices).astype(np.int32)
+            self.organs['body cover'] = [Mesh('cover', v, faces, np.zeros_like(v))]
 
     @staticmethod
     def _geometries(scene):
@@ -261,9 +303,8 @@ void main() {
     vec3 n = normalize(n_view);
     if (!gl_FrontFacing) n = -n;
     float rim = 1.0 - abs(n.z);
-    if (mode == 1) {           // skin: a glass shell lit at its silhouette
-        float a = colour.a * pow(rim, 2.6);
-        out_colour = vec4(colour.rgb, a);
+    if (mode == 1) {           // body: one flat silhouette, no surface shading
+        out_colour = colour;
         return;
     }
     vec3 L = normalize(vec3(-0.35, 0.55, 0.75));
@@ -322,6 +363,16 @@ class Renderer:
         self.prog['rot'].write(R.astype('f4').T.tobytes())
         self.ctx.enable(moderngl.BLEND)
         self.ctx.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
+        if skin_alpha > 0:
+            # The body as a flat silhouette behind everything: a plain outline figure with
+            # no lighting, so no surface detail of the skin shows.
+            self.ctx.disable(moderngl.DEPTH_TEST)
+            self.ctx.depth_mask = False
+            self.prog['colour'].value = (*[c/255 for c in skin_colour], skin_alpha)
+            self.prog['mode'].value = 1
+            for m in b.parts('skin') + b.parts('body cover'):
+                self.vao(m).render()
+            self.ctx.depth_mask = True
         for meshes, rgba, mode, depth in items:
             if depth:
                 self.ctx.enable(moderngl.DEPTH_TEST)
@@ -331,14 +382,6 @@ class Renderer:
             self.prog['mode'].value = mode
             for m in meshes:
                 self.vao(m).render()
-        # Skin last, depth-tested so organs show through the shell, without writing depth.
-        self.ctx.enable(moderngl.DEPTH_TEST)
-        self.ctx.depth_mask = False
-        self.prog['colour'].value = (*[c/255 for c in skin_colour], skin_alpha)
-        self.prog['mode'].value = 1
-        for m in b.parts('skin'):
-            self.vao(m).render()
-        self.ctx.depth_mask = True
         self.ctx.copy_framebuffer(out, fbo)
         img = np.frombuffer(out.read(components=3), np.uint8).reshape(H, W, 3)[::-1]
         fbo.release()
@@ -401,7 +444,7 @@ def view(tissue, size, theme, zoom='body', yaw=0., sex=None, pitch=0.):
     rest_of_organ = [m for m in b.parts(lit_organ) if id(m) not in lit_ids] if lit_organ else []
     block = cube_mesh(corners) if corners is not None else (marker_cube(point) if point is not None else None)
     items = []
-    if zoom == 'organ' and lit_organ and not approx:
+    if zoom == 'organ' and lit_organ and not approx and lit_organ not in NO_CLOSEUP:
         # The organ on its own, like a gross specimen, with the sampled block.
         items.append((rest_of_organ, (*mix(organ_rgb, (1, 1, 1), .15), .55 if lit else .9), 0, True))
         if lit:
@@ -418,7 +461,7 @@ def view(tissue, size, theme, zoom='body', yaw=0., sex=None, pitch=0.):
             meshes = [m for m in b.parts(name) if id(m) not in lit_ids]
             if meshes:
                 items.append((meshes, (*organ_rgb, .8), 0, True))
-        if lit:
+        if lit and not (zoom == 'organ' and lit_organ in NO_CLOSEUP):
             # Drawn over the other organs so posterior organs such as the kidney show.
             items.append((lit, (*(accent if spec.get('sub') else mix(organ_rgb, accent, .75)), .92), 2, False))
         if zoom == 'organ':
@@ -429,10 +472,13 @@ def view(tissue, size, theme, zoom='body', yaw=0., sex=None, pitch=0.):
             lo, hi = skin.min(axis=0), skin.max(axis=0)
             centre = (lo + hi)/2
             half = max(.52*(hi[1]-lo[1]), .52*(hi[0]-lo[0])*size[1]/size[0])
-        skin_alpha = .85 if zoom == 'body' else .7
+        # The close-up shows organs only; the whole-body view shows the body's outline.
+        skin_alpha = 1. if zoom == 'body' else 0.
     if block is not None:
-        items.append(([block], (*block_rgb, 1.), 2, False))
-    img, project = renderer().render(b, size, centre, half, yaw, items, bg, theme['map_line'],
+        # Translucent, so a block as large as a small organ (ovary) does not hide it.
+        items.append(([block], (*mix(block_rgb, accent, .5), .35), 2, False))
+    silhouette = tuple(int(round(v)) for v in mix(bg, theme['map_line'], .16))
+    img, project = renderer().render(b, size, centre, half, yaw, items, bg, silhouette,
                                      skin_alpha=skin_alpha, pitch_deg=pitch)
     site = None
     if point is not None:

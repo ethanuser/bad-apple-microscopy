@@ -2,6 +2,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -11,7 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .inputs import ROOT, SOURCES, fetch, verify
+from .inputs import ASSETS, MICROGRAPHS, PLANES, STRETCH, ROOT, SOURCES, fetch, fetch_one, verify
 
 
 def write_json(path, value):
@@ -23,15 +24,17 @@ def write_json(path, value):
 def ffmpeg_version():
     try:
         return subprocess.check_output(['ffmpeg', '-version'], text=True).splitlines()[0]
-    except FileNotFoundError:
+    except OSError:   # missing, or behind an unreadable folder on PATH (EACCES), as on ICRN
         return 'not installed; frames decoded by OpenCV ' + cv2.__version__
 
 
 def slide_meta(s):
     """Public identifiers, coded site and image geometry only: no demographics and no
     free-text pathology notes are exported."""
-    return dict(key=s.key, specimen=s.spec['specimen'], tissue=s.tissue, snomed=s.spec['snomed'],
-                fine_um_per_px=s.fine_um, plane_um_per_px=s.base_um, plane_shape=list(s.planes.shape[1:]),
+    return dict(key=s.key, specimen=s.spec['specimen'], tissue=s.tissue, snomed=s.spec.get('snomed'),
+                group=s.spec.get('group', 'Human tissue'), stain=s.spec.get('stain'), collection=s.spec.get('collection'),
+                source=s.spec.get('source'), url=s.spec.get('url') or s.spec.get('page'),
+                fine_um_per_px=s.fine_um, plane_um_per_px=s.base_um, plane_shape=list(s.plane_shape[1:]),
                 glass_rgb=[float(v) for v in s.glass], stain_vectors=np.asarray(s.stains).round(5).tolist())
 
 
@@ -48,7 +51,8 @@ def match(args):
     print(f'Loaded {len(slides)} slides in {load_time:.1f} s', flush=True)
     args.output.mkdir(exist_ok=True, parents=True)
     key = dict(seed=args.seed, samples=args.samples, coarse_width=args.coarse_width, source_frames=indices,
-               slides=hashlib.sha256(json.dumps(SOURCES['slides']).encode()).hexdigest())
+               slides=hashlib.sha256(json.dumps(SOURCES['slides']).encode()).hexdigest(),
+               micrographs=bank_digest(), planes=PLANES)
     cache = args.output/'retrieval.json.gz'
     if args.retrieve_only:
         pipeline(slides, originals, args.seed, args.samples, args.coarse_width, args.device, cache, key,
@@ -75,14 +79,16 @@ def match(args):
     for name, ms in (('coarse_ncc', baseline), ('silhouette', selected)):
         stats[name] = {k: float(np.mean([m['metrics'][k] for m in ms])) for k in ms[0]['metrics']}
     config = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items() if k not in ('cmd', 'output', 'retrieve_only')}
+    config['planes'] = PLANES
+    config['stretch'] = STRETCH
     record = dict(schema=1, config=config,
-                  dataset=dict(video=SOURCES['video'], slides=SOURCES['slides']),
+                  dataset=dict(video=SOURCES['video'], slides=SOURCES['slides'], micrographs=bank_digest()),
                   slides=[slide_meta(s) for s in slides], source_fps=rate, source_frame_count=frame_count(),
                   environment=dict(machine=platform.machine(), os=platform.platform(), python=platform.python_version(),
                                    ffmpeg=ffmpeg_version(),
-                                   packages={k: importlib.metadata.version(k) for k in (
+                                   packages={k: package_version(k) for k in (
                                        'numpy', 'opencv-python-headless', 'pillow', 'torch', 'pydicom', 'trimesh',
-                                       'moderngl')}),
+                                       'moderngl', 'numcodecs')}),
                   benchmark=stats, frames=records)
     write_json(args.output/'matches.json', record)
     report(args.output, record)
@@ -90,12 +96,38 @@ def match(args):
     return record
 
 
+def package_version(name):
+    """Installed version, or None: a missing optional package must never lose a run."""
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def bank_digest():
+    return hashlib.sha256(json.dumps(MICROGRAPHS).encode()).hexdigest()
+
+
 def render(output, layout, style, to=None):
     from .geometry import load_slides
     from .media import frames
     from .video import encode
-    verify()
     record = json.loads((output/'matches.json').read_text())
+    planes = record['config'].get('planes', 'fine')
+    stretch = float(record['config'].get('stretch', 1))
+    if planes != PLANES or stretch != STRETCH:
+        # Load the bank the way it was matched (overview planes need no fine levels), and
+        # show it with the contrast the match was scored at.
+        os.execve(sys.executable, [sys.executable, '-m', 'pathapple', *sys.argv[1:]],
+                  {**os.environ, 'PATHAPPLE_PLANES': planes, 'PATHAPPLE_STRETCH': repr(stretch)})
+    verify()
+    if record['dataset'].get('micrographs', bank_digest()) != bank_digest():
+        raise ValueError('The run was matched against a different micrograph bank')
+    # Fine levels are fetched only for the slides this run shows.
+    used = {m['slide_key'] for r in record['frames'] for m in (r['silhouette'],)}
+    for spec in SOURCES['slides']:
+        if spec['key'] in used:
+            fetch_one((ASSETS / spec['key'] / 'fine.dcm', spec['levels']['fine']))
     if record['schema'] != 1 or record['dataset']['video'] != SOURCES['video']:
         raise ValueError('Saved match data references a different source or an unsupported schema')
     pinned = {s['key']: s for s in SOURCES['slides']}
@@ -122,7 +154,7 @@ def main():
         parser.add_argument('--output', type=Path, default=ROOT/'output')
         if name != 'match':
             parser.add_argument('--layout', choices=sorted(LAYOUTS), default='workstation')
-            parser.add_argument('--style', choices=sorted(STYLES), default='adaptive')
+            parser.add_argument('--style', choices=sorted(STYLES), default='natural')
         if name == 'render':
             parser.add_argument('--to', type=Path, help='Write the video to this directory instead')
         else:

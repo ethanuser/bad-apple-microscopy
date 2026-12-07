@@ -1,15 +1,29 @@
 """Pinned inputs, fetched individually from public buckets and checked before use."""
 import hashlib
 import json
+import os
 import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / 'assets'
-SOURCES = json.loads((ROOT / 'sources.json').read_text())
+# PATHAPPLE_ASSETS moves the downloads and prepared planes (for example to an external
+# drive); PATHAPPLE_SOURCES picks another slide list; PATHAPPLE_PLANES=overview matches
+# from each slide's ~8 µm overview level, so a search machine never needs the fine levels.
+ASSETS = Path(os.environ.get('PATHAPPLE_ASSETS', ROOT / 'assets'))
+SOURCES = json.loads(Path(os.environ.get('PATHAPPLE_SOURCES', ROOT / 'sources.json')).read_text())
+PLANES = os.environ.get('PATHAPPLE_PLANES', 'fine')
+assert PLANES in ('fine', 'overview'), PLANES
+# The largest contrast factor a frame's global tone may use (tone.py): every pixel of the
+# field moves away from the same point by the same factor (1 = the slide as scanned, times
+# its brightness gain). The search scores a crop's contrast as if stretched by this much.
+STRETCH = float(os.environ.get('PATHAPPLE_STRETCH', '1'))
+assert 1 <= STRETCH <= 2, STRETCH
 HRA_MESHES = json.loads((ROOT / 'data' / 'hra' / 'meshes.json').read_text())
+# Single micrographs (bacteria, fungi, cultured cells), built by scripts/build_micrographs.py.
+_MICRO = Path(os.environ.get('PATHAPPLE_MICROGRAPHS', ROOT / 'data' / 'micrographs.json'))
+MICROGRAPHS = json.loads(_MICRO.read_text())['images'] if _MICRO.is_file() else []
 
 
 def digest(path):
@@ -17,10 +31,10 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def inputs():
+def inputs(levels=None):
     yield ASSETS / 'badapple.mp4', SOURCES['video']
     for slide in SOURCES['slides']:
-        for level in ('fine', 'overview'):
+        for level in levels or (('overview',) if PLANES == 'overview' else ('fine', 'overview')):
             yield ASSETS / slide['key'] / f'{level}.dcm', slide['levels'][level]
     for item in HRA_MESHES + SOURCES.get('fonts', []):
         yield ASSETS / item['path'], item
@@ -34,7 +48,7 @@ def fetch_one(item):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
         partial = Path(temp.name)
     try:
-        subprocess.run(['curl', '-fsSL', '--retry', '3', '--max-time', '300',
+        subprocess.run(['curl', '-fsSL', '--retry', '6', '--retry-all-errors', '--max-time', '300',
                         '-o', str(partial), spec['url']], check=True)
         if 'sha256' in spec and digest(partial) != spec['sha256']:
             raise ValueError(f'Checksum mismatch for {path.name} in {path.parent.name}')

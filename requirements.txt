@@ -6,3 +6,5 @@ pillow==11.3.0
 pydicom==3.0.2
 torch==2.15.0
 trimesh==5.2.2
+numcodecs==0.17.1
+scipy==1.18.1

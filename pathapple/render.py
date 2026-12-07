@@ -2,6 +2,8 @@
 slide labels, the slide overview with the field's footprint, anatomy cards and the
 viewport image itself."""
 import hashlib
+import json
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -221,7 +223,8 @@ def overview(slide_index, box_wh, dim=1.0, glass=None):
     k = min(W/view.shape[1], H/view.shape[0])
     img = Image.fromarray(view).resize((max(1, round(view.shape[1]*k)), max(1, round(view.shape[0]*k))),
                                        Image.Resampling.LANCZOS)
-    return img, (x0, y0, k, s.spec['levels']['overview']['um_per_px'])
+    level = s.spec['levels'].get('overview', s.spec['levels']['fine'])
+    return img, (x0, y0, k, level['um_per_px'])
 
 
 def footprint_px(slides, si, p, mapping, origin):
@@ -306,6 +309,10 @@ def anatomy_card(tissue, size, theme_key, zoom, yaw=0.):
     if path.exists():
         saved = np.load(path, allow_pickle=False)
         return saved['img'], json.loads(str(saved['site'])), str(saved['sex'])
+    if os.environ.get('PATHAPPLE_NO_GL'):
+        # Forked frame workers cannot use the GPU (Metal aborts the process); every card
+        # should have been drawn beforehand in the spawned card process.
+        raise RuntimeError(f'Anatomy card for {tissue!r} {size} was not prepared')
     from .anatomy import view
     img, site, sex = view(tissue, size, dict(theme_key), zoom, yaw)
     path.parent.mkdir(exist_ok=True)
@@ -315,7 +322,8 @@ def anatomy_card(tissue, size, theme_key, zoom, yaw=0.):
     return img, site, sex
 
 
-CARD_VERSION = 3   # 2: groin removed from the skin shell; 3: rim-only shell
+CARD_VERSION = 4   # 2: groin removed from the skin shell; 3: rim-only shell; 4: flat silhouette,
+                  # organ close-ups without skin, translucent block
 
 
 def site_marker(P, site, origin, colour, halo):
@@ -331,18 +339,48 @@ def site_marker(P, site, origin, colour, halo):
         P.d.ellipse((x-r, y-r, x+r, y+r), outline=colour, width=2)
 
 
+# Each frame's field is drawn once at VIEWPORT_CANVAS and kept as a JPEG (4:4:4, q95) in
+# VIEWPORT_CACHE, which video.encode sets to <run>/viewports. Any 4:3 viewport of any layout
+# is then a resize of it, so layout changes re-render without decoding a slide. The file
+# name hashes everything the field depends on, so a changed pose or display code redraws.
+VIEWPORT_CANVAS = (1440, 1080)
+VIEWPORT_CACHE = None
+_STYLE_CODE = hashlib.sha256((Path(__file__).parent/'styles.py').read_bytes()).hexdigest()[:12]
+
+
 def viewport(F, size=PANEL_SIZE):
     """The matched field as displayed, in the frame's style."""
     p = F['pose']
     s = F['slides'][p.slide]
-    return STYLES[F['style']](s, p, F['match']['level'], *size)
+    W, H = VIEWPORT_CANVAS
+    from .styles import background
+    from .tone import apply
+    if VIEWPORT_CACHE is None or size[0]*H != size[1]*W:
+        return apply(STYLES[F['style']](s, p, F['match']['level'], *size), background(s), F.get('tone'))
+    key = hashlib.sha256(json.dumps([s.key, F['match']['pose'], F['match']['level'], F['style'],
+                                     VIEWPORT_CANVAS, _STYLE_CODE], sort_keys=True).encode()).hexdigest()[:24]
+    path = Path(VIEWPORT_CACHE)/key[:2]/f'{key}.jpg'
+    bgr = cv2.imread(str(path), cv2.IMREAD_COLOR) if path.exists() else None
+    if bgr is None:
+        rgb = STYLES[F['style']](s, p, F['match']['level'], W, H)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f'{path.stem}.{os.getpid()}.tmp.jpg')
+        ok, data = cv2.imencode('.jpg', cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), [
+            cv2.IMWRITE_JPEG_QUALITY, 95, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
+        tmp.write_bytes(data.tobytes())
+        tmp.replace(path)
+        bgr = cv2.imdecode(data, cv2.IMREAD_COLOR)   # first and later renders show the same pixels
+    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+    if tuple(size) != VIEWPORT_CANVAS:
+        rgb = cv2.resize(rgb, tuple(size), interpolation=cv2.INTER_AREA if size[0] < W else cv2.INTER_CUBIC)
+    return apply(rgb, background(s), F.get('tone'))
 
 
-def frame_info(slides, match, original, frame_no, total, time_s, scores, t, style='adaptive', history=()):
+def frame_info(slides, match, original, frame_no, total, time_s, scores, t, style='natural', history=(), tone=None):
     p = Pose(**match['pose'])
     return dict(slides=slides, match=match, pose=p, slide=slides[p.slide], original=original,
                 frame_no=frame_no, total=total, time_s=time_s, scores=scores, t=t, style=style,
-                history=history, mag=magnification(p), score=match['metrics']['score'])
+                history=history, mag=magnification(p), score=match['metrics']['score'], tone=tone)
 
 
 def spark(P, box, scores, t, line, done, mark, lo=None):
