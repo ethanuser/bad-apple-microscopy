@@ -21,9 +21,11 @@ assert PLANES in ('fine', 'overview'), PLANES
 STRETCH = float(os.environ.get('PATHAPPLE_STRETCH', '1'))
 assert 1 <= STRETCH <= 2, STRETCH
 HRA_MESHES = json.loads((ROOT / 'data' / 'hra' / 'meshes.json').read_text())
-# Single micrographs (bacteria, fungi, cultured cells), built by scripts/build_micrographs.py.
-_MICRO = Path(os.environ.get('PATHAPPLE_MICROGRAPHS', ROOT / 'data' / 'micrographs.json'))
-MICROGRAPHS = json.loads(_MICRO.read_text())['images'] if _MICRO.is_file() else []
+# Single micrographs (cells, blood, bacteria, fungi, electron microscopy), built by
+# scripts/build_micrographs.py. PATHAPPLE_MICROGRAPHS=none matches against slides only.
+_MICRO_ENV = os.environ.get('PATHAPPLE_MICROGRAPHS', '')
+_MICRO = None if _MICRO_ENV.lower() == 'none' else Path(_MICRO_ENV or ROOT / 'data' / 'micrographs.json')
+MICROGRAPHS = json.loads(_MICRO.read_text())['images'] if _MICRO and _MICRO.is_file() else []
 
 
 def digest(path):
